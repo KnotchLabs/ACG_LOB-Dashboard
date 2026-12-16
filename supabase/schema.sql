@@ -65,3 +65,5 @@ $$;
 -- Keep these callable only by the server-side service key.
 revoke all on function acg_hit(text, int) from public, anon, authenticated;
 revoke all on function acg_stats() from public, anon, authenticated;
+grant execute on function acg_hit(text, int) to service_role;
+grant execute on function acg_stats() to service_role;

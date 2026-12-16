@@ -50,6 +50,7 @@ export default async function handler(req, res) {
     await insert('acg_events', { email: em, ref, sid, kind: t, view_key: v, element: id || null, seconds: s || null });
     return res.status(204).end();
   } catch (e) {
+    console.error('track: database call failed:', e.message);
     return res.status(500).end();
   }
 }

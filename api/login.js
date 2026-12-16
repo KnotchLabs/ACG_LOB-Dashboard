@@ -28,7 +28,10 @@ export default async function handler(req, res) {
     const bucket = Math.floor(Date.now() / 600000);
     const n = await rpc('acg_hit', { p_key: `login:${who}:${bucket}`, p_ttl: 700 });
     if (n > 10) return res.status(429).json({ error: 'Too many attempts. Try again in a few minutes.' });
-  } catch { return res.status(500).json({ error: 'Try again' }); }
+  } catch (e) {
+    console.error('login: database call failed:', e.message);
+    return res.status(500).json({ error: 'Database problem (' + e.message + '). Check the Supabase settings in Vercel.' });
+  }
 
   if (!timingSafeEqual(sha(pw), sha(process.env.SITE_PASSWORD))) return res.status(401).json({ error: 'That password is not right' });
   res.setHeader('Set-Cookie', makeCookie(email));
