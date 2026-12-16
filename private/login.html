@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ACG Connect performance review</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#161412);--line:light-dark(#e3dacb,#3a3631);--ink:light-dark(#1d1b19,#f3eee7);--mute:light-dark(#6a645c,#a9a197);--red:#e4002b;--panel:light-dark(#fffdf9,#1e1c19);--hi:light-dark(#2d6b70,#6fb9be)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,Helvetica,sans-serif}
+.top{border-top:6px solid var(--red);padding:24px 20px 0;max-width:1240px;margin:0 auto;color:var(--red);font-weight:700;font-size:14px}
+.gate{max-width:520px;margin:0 auto;padding:40px 20px 60px}
+h1{font:700 clamp(28px,4vw,40px)/1.1 Arial,Helvetica,sans-serif;margin:0 0 10px}
+p{color:var(--mute);margin:0 0 18px}
+form{display:grid;gap:10px}
+label{font-size:14px;font-weight:600}
+input{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:16px Inter,Arial,sans-serif}
+input:focus-visible,button:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+button{min-height:48px;padding:10px 26px;border-radius:99px;border:0;background:var(--red);color:#fff;font:700 16px Inter,Arial,sans-serif;cursor:pointer;justify-self:start;margin-top:4px}
+button:disabled{opacity:.5;cursor:default}
+.err{color:var(--red);font-size:14px;min-height:1.5em;margin:8px 0 0}
+.fine{font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="top">Knotch × Auto Club Group · AAA Connect performance review</div>
+<main class="gate">
+  <h1>Welcome to the AAA Connect review</h1>
+  <p>Enter your work email and the password you were given.</p>
+  <form id="f" novalidate>
+    <label for="em">Work email</label><input id="em" type="email" autocomplete="email" placeholder="you@company.com" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button id="btn" type="submit">Continue</button>
+  </form>
+  <p class="err" id="err" role="alert"></p>
+  <p class="fine">We record your email and which parts of this page you view, so Knotch can see how the review is used.</p>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const err=document.getElementById('err'),btn=document.getElementById('btn');
+ err.textContent='';btn.disabled=true;
+ try{
+  const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:document.getElementById('em').value,password:document.getElementById('pw').value})});
+  if(r.status===204){location.reload();return}
+  let m='Something went wrong. Try again.';try{m=(await r.json()).error||m}catch(x){}
+  err.textContent=m;
+ }catch(x){err.textContent='Could not reach the server. Try again.'}
+ btn.disabled=false;
+});
+</script>
+</body>
+</html>

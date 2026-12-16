@@ -1,0 +1,5 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [{ "source": "/", "destination": "/api/page" }],
+  "functions": { "api/page.js": { "includeFiles": "private/**" } }
+}

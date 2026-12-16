@@ -28,7 +28,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </head>
 <body><div class="wrap">
 <h1>ACG dashboard usage</h1>
-<p>Private. Who opened the dashboard, which views they spent time in and what they clicked. People are identified by the ref code in the link you sent them.</p>
+<p>Private. Who opened the dashboard, which views they spent time in and what they clicked. People are identified by the email they enter at the door (anyone at @knotch.com is Internal). The ref code in their link is shown too.</p>
 <form id="f"><input id="k" type="password" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"><button>Load usage</button></form>
 <p id="msg"></p>
 <div id="out"></div>
@@ -37,6 +37,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const internal=k=>/@knotch\.com$/i.test(k);
 const mins=s=>s>=60?(s/60).toFixed(1)+' min':Math.round(s)+' s';
 const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
 const name=v=>{if(v==='start')return 'Questions';if(v==='full')return 'Full dashboard';if(v.startsWith('full:'))return 'Full dashboard › '+v.slice(5);const [r,g,e]=v.split('.');return `${r} · ${(g||'').replace(/-/g,' + ')} · ${e}`};
@@ -51,12 +52,12 @@ async function load(key){
   try{sessionStorage.setItem('acg-admin',key)}catch(e){}
   const P=Object.entries(d.people);
   const views=Object.keys({...d.views,...d.time}).map(v=>[name(v),d.views[v]||0,d.time[v]||0]).sort((a,b)=>b[2]-a[2]);
-  let h=`<div class="kpis"><div><b>${P.length}</b>people (ref codes)</div><div><b>${sum(d.views)}</b>views opened</div><div><b>${mins(sum(d.time))}</b>total time on page</div><div><b>${sum(d.clicks)}</b>clicks</div></div>`;
-  h+='<h2>By person</h2>'+table(['Ref code','Visits (devices)','Last seen','Time on page','Views opened','Clicks','Where they spent most time'],
-   P.map(([ref,p])=>{const top=Object.entries(p.time).sort((a,b)=>b[1]-a[1])[0];return [ref,p.sessions,p.meta.last?new Date(p.meta.last).toLocaleString():'',mins(sum(p.time)),sum(p.views),sum(p.clicks),top?name(top[0]):'']}).sort((a,b)=>String(b[2]).localeCompare(String(a[2]))));
+  let h=`<div class="kpis"><div><b>${P.length}</b>people</div><div><b>${sum(d.views)}</b>views opened</div><div><b>${mins(sum(d.time))}</b>total time on page</div><div><b>${sum(d.clicks)}</b>clicks</div></div>`;
+  h+='<h2>By person</h2>'+table(['Person (email or ref code)','Type','Ref code in link','Visits (devices)','Last seen','Time on page','Views opened','Clicks','Where they spent most time'],
+   P.map(([ref,p])=>{const top=Object.entries(p.time).sort((a,b)=>b[1]-a[1])[0];return [ref,internal(ref)?'Internal':ref.includes('@')?'External':'Unknown',p.meta.ref||'',p.sessions,p.meta.last?new Date(p.meta.last).toLocaleString():'',mins(sum(p.time)),sum(p.views),sum(p.clicks),top?name(top[0]):'']}).sort((a,b)=>String(b[4]).localeCompare(String(a[4]))));
   h+='<h2>Views people lingered on</h2>'+table(['View','Times opened','Total time','Avg per open'],views.map(([v,n,t])=>[v,n,mins(t),n?mins(t/n):'']));
   h+='<h2>Buttons and links clicked</h2>'+table(['Element ID','Clicks'],Object.entries(d.clicks).sort((a,b)=>b[1]-a[1]));
-  h+='<h2>Recent activity</h2>'+table(['Time','Ref code','Event','Detail'],d.log.map(e=>[new Date(e.ts).toLocaleString(),e.ref,e.t,e.t==='click'?e.id+' (in '+name(e.v)+')':e.t==='time'?name(e.v)+' · '+mins(e.s):name(e.v)]));
+  h+='<h2>Recent activity</h2>'+table(['Time','Person','Event','Detail'],d.log.map(e=>[new Date(e.ts).toLocaleString(),e.em||e.ref,e.t,e.t==='click'?e.id+' (in '+name(e.v)+')':e.t==='time'?name(e.v)+' · '+mins(e.s):name(e.v)]));
   $('out').innerHTML=h;
  }catch(e){$('msg').innerHTML='<span class="err">Could not load usage. Check the deployment\'s Redis connection.</span>'}
 }
