@@ -24,6 +24,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
 .kpis div{border-top:2px solid var(--line);padding-top:6px}.kpis b{display:block;font-size:26px}
 .err{color:var(--red)}
+select{font:16px Inter,Arial,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+.j{list-style:none;margin:10px 0 0;padding:0}.j li{display:grid;grid-template-columns:11em 1fr;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.j .t{color:var(--mute);font-size:13px;white-space:nowrap}.j .c b{font-weight:700}.j .k{color:var(--mute);font-size:13px}.j li.cl .c::before{content:'Clicked';color:var(--red);font-weight:700;margin-right:6px}.j li.vw .c::before{content:'Opened';color:var(--ink);font-weight:700;margin-right:6px}.j li.sc .c::before{content:'Looked at';color:#2d6b70;font-weight:700;margin-right:6px}
+.hint{font-size:13px}
 </style>
 </head>
 <body><div class="wrap">
@@ -36,12 +39,60 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const internal=k=>/@knotch\.com$/i.test(k);
 const mins=s=>s>=60?(s/60).toFixed(1)+' min':Math.round(s)+' s';
 const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
-const name=v=>{if(v==='start')return 'Questions';if(v==='full')return 'Full dashboard';if(v.startsWith('full:'))return 'Full dashboard › '+v.slice(5);const [r,g,e]=v.split('.');return `${r} · ${(g||'').replace(/-/g,' + ')} · ${e}`};
+/* wording copied from the dashboard */
+const ROLE={all:'All of Connect',membership:'Membership & brand',insurance:'Insurance',travel:'Travel',automotive:'Automotive',more:'Home, money & discounts'};
+const GOAL={convert:'More conversions',engage:'Keep readers exploring',ai:'Get found in AI search'};
+const EFF={quick:'Quick wins',full:'A fuller plan'};
+const vname=v=>{
+ if(v==='start')return 'Questions screen ("Let\'s tailor this review to you")';
+ if(v==='full')return 'Full dashboard';
+ if(v.startsWith('full:'))return 'Full dashboard › '+(ROLE[v.slice(5)]||v.slice(5));
+ const [r,g,e]=v.split('.');const gs=(g||'').split('-').filter(Boolean);
+ return `${ROLE[r]||r} · ${gs.length>=3?'All goals':gs.map(x=>GOAL[x]||x).join(' + ')} · ${EFF[e]||e}`};
+const idLabel=id=>{
+ let m;
+ if(id==='go')return 'Show my view';if(id==='seefull'||id==='tofull')return 'See full dashboard';
+ if(id==='edit')return 'Change my answers / Personalize my view';
+ if(m=/^role-(.+)$/.exec(id))return ROLE[m[1]]||id;
+ if(id==='goal-all'||id==='bar-goal-all')return id==='goal-all'?'Select all':'All';
+ if(m=/^(?:bar-)?goal-(.+)$/.exec(id))return GOAL[m[1]]||id;
+ if(m=/^effort-(.+)$/.exec(id))return EFF[m[1]]||id;
+ if(m=/^jump-(.+)$/.exec(id))return ROLE[m[1]]||id;
+ if(/^takeaway-/.test(id))return 'Takeaway ('+id.replace('takeaway-','')+')';
+ if(/^(build|opp)-/.test(id))return 'Article link ('+id.replace(/^(build|opp)-[a-z]+-/,'').replace(/-/g,' ')+')';
+ return id};
+const clickName=(label,id)=>label||idLabel(id);
+const when=ts=>new Date(ts).toLocaleString();
 function table(head,rows){return `<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">No data yet</td></tr>`}</tbody></table></div>`}
+const top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];
+let DATA=null;
+function journey(email){
+ const rows=DATA.log.filter(e=>e.em===email&&e.t!=='time').sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+ if(!rows.length)return '<p class="hint">No activity yet.</p>';
+ return '<ul class="j">'+rows.map(e=>{
+  if(e.t==='click')return `<li class="cl"><span class="t">${esc(when(e.ts))}</span><span class="c"><b>“${esc(clickName(e.label,e.id))}”</b> <span class="k">on ${esc(vname(e.v))}</span></span></li>`;
+  if(e.t==='section')return `<li class="sc"><span class="t">${esc(when(e.ts))}</span><span class="c"><b>${esc(e.sec)}</b> <span class="k">for ${mins(e.s)} · ${esc(vname(e.v))}</span></span></li>`;
+  return `<li class="vw"><span class="t">${esc(when(e.ts))}</span><span class="c"><b>${esc(vname(e.v))}</b></span></li>`}).join('')+'</ul>';
+}
+function render(d){
+ DATA=d;
+ const P=Object.entries(d.people);
+ let h=`<div class="kpis"><div><b>${P.length}</b>people</div><div><b>${sum(d.views)}</b>views opened</div><div><b>${mins(sum(d.time))}</b>total time on page</div><div><b>${d.clicks.reduce((a,c)=>a+c.n,0)}</b>clicks</div></div>`;
+ h+='<h2>By person</h2>'+table(['Person','Type','Ref code in link','Visits (devices)','Last seen','Time on page','Clicks','Section they spent most time on','View they spent most time in'],
+  P.map(([em,p])=>{const ts=top(p.sections),tv=top(p.time);return [em,internal(em)?'Internal':em.includes('@')?'External':'Unknown',p.meta.ref||'',p.sessions,p.meta.last?when(p.meta.last):'',mins(sum(p.time)),sum(p.clicks),ts?`${ts[0]} (${mins(ts[1])})`:'',tv?vname(tv[0]):'']}).sort((a,b)=>String(b[4]).localeCompare(String(a[4]))));
+ h+='<h2>One person, from the beginning</h2><p class="hint">Everything they opened, clicked and looked at, oldest first, in the dashboard\'s own wording.</p>';
+ h+=`<select id="who" aria-label="Person">${P.map(([em])=>`<option>${esc(em)}</option>`).join('')}</select><div id="jr">${P.length?journey(P[0][0]):''}</div>`;
+ h+='<h2>Sections people spent time on</h2><p class="hint">The section sitting in the middle of the screen, counted each second the page is open and visible.</p>'+table(['Section','People','Total time','Avg per person'],d.sections.map(x=>[x.k,x.people,mins(x.seconds),mins(x.seconds/x.people)]));
+ h+='<h2>Buttons and links clicked</h2>'+table(['Button or link','Clicks'],d.clicks.map(c=>[clickName(c.label,c.k),c.n]));
+ const views=Object.keys({...d.views,...d.time}).map(v=>[vname(v),d.views[v]||0,d.time[v]||0]).sort((a,b)=>b[2]-a[2]);
+ h+='<h2>Views people lingered on</h2>'+table(['View','Times opened','Total time','Avg per open'],views.map(([v,n,t])=>[v,n,mins(t),n?mins(t/n):'']));
+ $('out').innerHTML=h;
+ const w=$('who');if(w)w.addEventListener('change',()=>{$('jr').innerHTML=journey(w.value)});
+}
 async function load(key){
  $('msg').textContent='Loading…';
  try{
@@ -50,15 +101,7 @@ async function load(key){
   if(!r.ok)throw new Error();
   const d=await r.json();$('msg').textContent='';
   try{sessionStorage.setItem('acg-admin',key)}catch(e){}
-  const P=Object.entries(d.people);
-  const views=Object.keys({...d.views,...d.time}).map(v=>[name(v),d.views[v]||0,d.time[v]||0]).sort((a,b)=>b[2]-a[2]);
-  let h=`<div class="kpis"><div><b>${P.length}</b>people</div><div><b>${sum(d.views)}</b>views opened</div><div><b>${mins(sum(d.time))}</b>total time on page</div><div><b>${sum(d.clicks)}</b>clicks</div></div>`;
-  h+='<h2>By person</h2>'+table(['Person (email or ref code)','Type','Ref code in link','Visits (devices)','Last seen','Time on page','Views opened','Clicks','Where they spent most time'],
-   P.map(([ref,p])=>{const top=Object.entries(p.time).sort((a,b)=>b[1]-a[1])[0];return [ref,internal(ref)?'Internal':ref.includes('@')?'External':'Unknown',p.meta.ref||'',p.sessions,p.meta.last?new Date(p.meta.last).toLocaleString():'',mins(sum(p.time)),sum(p.views),sum(p.clicks),top?name(top[0]):'']}).sort((a,b)=>String(b[4]).localeCompare(String(a[4]))));
-  h+='<h2>Views people lingered on</h2>'+table(['View','Times opened','Total time','Avg per open'],views.map(([v,n,t])=>[v,n,mins(t),n?mins(t/n):'']));
-  h+='<h2>Buttons and links clicked</h2>'+table(['Element ID','Clicks'],Object.entries(d.clicks).sort((a,b)=>b[1]-a[1]));
-  h+='<h2>Recent activity</h2>'+table(['Time','Person','Event','Detail'],d.log.map(e=>[new Date(e.ts).toLocaleString(),e.em||e.ref,e.t,e.t==='click'?e.id+' (in '+name(e.v)+')':e.t==='time'?name(e.v)+' · '+mins(e.s):name(e.v)]));
-  $('out').innerHTML=h;
+  render(d);
  }catch(e){$('msg').innerHTML='<span class="err">Could not load usage. Check the deployment\'s Supabase connection.</span>'}
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();load($('k').value)});

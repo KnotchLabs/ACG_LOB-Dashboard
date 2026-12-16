@@ -104,6 +104,9 @@ h4.sub{margin:22px 0 10px;color:var(--mute)}
 .sowhat>div{scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
 .sowhat>div.match{border-color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
 .sowhat em{position:absolute;top:12px;right:12px;font-style:normal;font-size:11px;font-weight:700;color:var(--red)}
+.sowhat>div[data-to]{cursor:pointer}.sowhat>div[data-to]:hover{border-color:var(--ink)}.sowhat>div[data-to]:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.sowhat .see{display:block;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--red)}
+.flash{outline:3px solid var(--red);outline-offset:3px;border-radius:6px;background:color-mix(in srgb,var(--red) 9%,transparent)}
 .sowhat .num{font:700 26px/1.1 Arial,Helvetica,sans-serif}
 .sowhat .cap{font-size:12.5px;line-height:1.35;color:var(--mute);margin:4px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .sowhat b{display:block;font-size:15px;line-height:1.3;margin-bottom:4px}
@@ -321,6 +324,16 @@ const ROLES=[
  ]}
 ];
 
+/* ---------- where each takeaway points (same order as each area's takeaways) ---------- */
+const LINK={
+ all:[['bench','tr[data-k="Membership"]'],['bench','tr[data-k="Automotive"]'],null,['landing','tr[data-k="Insurance section"],tr[data-k="Travel section"]'],['aimonths'],['bench','tr[data-k="Insurance"]']],
+ membership:[['articles',"a[href$='best-aaa-membership-level-for-retirees']"],['articles',"a[href$='how-to-get-a-free-aaa-membership']"],['articles',"a[href$='how-much-is-a-aaa-membership']"],['articles',"a[href$='how-to-use-the-aaa-mobile-app']"],['articles',"a[href$='dasom-and-aaa'],a[href$='cindy-and-aaa'],a[href$='malinda-and-aaa']"],['hero']],
+ insurance:[['articles',"a[href$='car-insurance-coverage-explained']"],null,null,['articles',"a[href*='/what-if-']"],['hero']],
+ travel:[['compare','.br[data-k="Travel"]'],['articles',"a[href$='fall-and-holiday-travel-tips']"],['articles',"a[href$='rose-parade-guide']"],null,['hero']],
+ automotive:[['articles',"a[href$='what-is-aaa-approved-auto-repair']"],['compare','.br[data-k="Automotive"]'],['articles',"a[href$='car-battery-life-warning-signs-and-ways-to-get-help'],a[href$='what-to-know-about-gasoline-blends-summer-vs-winter'],a[href$='best-preventive-maintenance-for-your-car']"],['hero']],
+ more:[['hero'],['articles',"a[href$='what-does-pet-insurance-cover'],a[href$='aaa-member-pet-discounts']"],['hero'],['hero']]
+};
+
 /* ---------- state ---------- */
 let S={role:null,goals:[],effort:null};let GS=[];
 try{const s=JSON.parse(localStorage.getItem('acg-ace-v1')||'null');if(s&&s.role){S=s;if(!Array.isArray(S.goals))S.goals=S.goal?[S.goal]:[];delete S.goal}}catch(e){}
@@ -340,12 +353,15 @@ function toggleGoal(v){if(v==='all'){S.goals=ALL.every(g=>S.goals.includes(g))?[
 function vs(v,b){const r=v/b;return `<span class="${r>=1?'up':'dn'}">${r>=1?'▲ ':'▼ '}${Math.abs(Math.round((r-1)*100))}% vs blog</span>`}
 function kpi(v,l,c,f){return `<div class="kpi${f?' focus':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`}
 function sec(title,sub,inner,id){return `<section class="sec"${id?` id="${id}"`:''}><header><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</header>${inner}</section>`}
-function bars(rows,key,me,f){const m=Math.max(...rows.map(r=>r[key]));return `<div class="bars">${rows.map(r=>`<div class="br${r.k===me?' me':''}" title="${esc(r.k)}: ${f(r[key])}"><span>${esc(r.k)}</span><span class="t"><i style="width:${(r[key]/m*100).toFixed(1)}%"></i></span><span class="x">${f(r[key])}</span></div>`).join('')}</div>`}
+function bars(rows,key,me,f){const m=Math.max(...rows.map(r=>r[key]));return `<div class="bars">${rows.map(r=>`<div class="br${r.k===me?' me':''}" data-k="${esc(r.k)}" title="${esc(r.k)}: ${f(r[key])}"><span>${esc(r.k)}</span><span class="t"><i style="width:${(r[key]/m*100).toFixed(1)}%"></i></span><span class="x">${f(r[key])}</span></div>`).join('')}</div>`}
 function table(rows,g,pre){const sk=g.metric;const sorted=[...rows].sort((a,b)=>b[sk]-a[sk]);
  const st=(lab,val,on)=>`<span class="st${on?' on':''}"><small>${lab}</small>${val}</span>`;
  return `<ul class="arts">${sorted.map(r=>`<li><div class="at"><a id="${pre}-${r.u.split('/').pop()}" class="art" href="${U+r.u}" target="_blank" rel="noopener">${esc(r.t)}</a>${r.y?`<p class="why"><b>Why it's an opportunity:</b> ${esc(r.y)}</p>`:`<span class="tag">${esc(r.why)}</span>`}</div><div class="sts">${st('Views',fmt(r.v))}${st('Conv.',pct(r.c,2),sk==='c')}${st('Recirc.',pct(r.r,1),sk==='r')}</div></li>`).join('')}</ul>`}
-function insights(list){const m=i=>GS.includes(i.g);const part=list.some(i=>!m(i));const o=[...list].sort((a,b)=>m(b)-m(a));
- return sec('Key takeaways',part?'Takeaways tied to your goals come first.':'',`<div class="sowhat">${o.map(i=>`<div class="${part&&m(i)?'match':''}">${part&&m(i)?'<em>Your goal</em>':''}<div class="num">${esc(i.n)}</div><div class="cap">${esc(i.l)}</div><b>${esc(i.b)}</b><p>${esc(i.p)}</p></div>`).join('')}</div>`)}
+function insights(list,R){const m=i=>GS.includes(i.g);const part=list.some(i=>!m(i));const o=list.map((i,ix)=>({...i,ix})).sort((a,b)=>m(b)-m(a));
+ const card=i=>{const L=(LINK[R.id]||[])[i.ix];
+  const a=L?` id="takeaway-${R.id}-${i.ix}" data-track data-label="${esc('Takeaway: '+i.b)}" data-to="t-${R.id}-${L[0]}" data-hl="${esc(L[1]||'')}" role="button" tabindex="0"`:'';
+  return `<div class="${part&&m(i)?'match':''}"${a}>${part&&m(i)?'<em>Your goal</em>':''}<div class="num">${esc(i.n)}</div><div class="cap">${esc(i.l)}</div><b>${esc(i.b)}</b><p>${esc(i.p)}</p>${L?'<span class="see">See the data →</span>':''}</div>`};
+ return sec('Key takeaways',(part?'Takeaways tied to your goals come first. ':'')+'Select a takeaway to jump to the data behind it.',`<div class="sowhat">${o.map(card).join('')}</div>`)}
 function actions(list,g,eff){
  let rows=list.filter(a=>eff.id==='full'||a.e==='Low');
  const hit=a=>a.g.some(x=>GS.includes(x));rows.sort((a,b)=>(hit(b)-hit(a))||(a.e==='Low'?-1:1));
@@ -365,12 +381,17 @@ function lobKpis(r){
   ${(cv||en)&&!ai?kpi(Math.round(r.top)+'s','Avg time on page',vs(r.top,D.blog.top)):''}
  </div>`}
 
+function fixLinks(){document.querySelectorAll('[data-to]').forEach(c=>{if(!document.getElementById(c.dataset.to)){['data-to','data-hl','role','tabindex','id','data-track','data-label'].forEach(a=>c.removeAttribute(a));const x=c.querySelector('.see');if(x)x.remove()}})}
+function jump(c){const root=document.getElementById(c.dataset.to);if(!root)return;let els=[];if(c.dataset.hl){try{els=[...root.querySelectorAll(c.dataset.hl)]}catch(e){}}
+ const marks=(els.length?els:[root]).map(x=>x.closest('li,tr,.br')||x);
+ marks[0].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:els.length?'center':'start'});
+ marks.forEach(m=>m.classList.add('flash'));setTimeout(()=>marks.forEach(m=>m.classList.remove('flash')),2800)}
 function view(){
  GS=S.goals;const R=ROLES.find(r=>r.id===S.role),G=GOALS.find(g=>GS.includes(g.id)),E=EFFORT.find(e=>e.id===S.effort);
  const gnames=GS.length===3?'All goals':GOALS.filter(g=>GS.includes(g.id)).map(g=>g.name).join(' + ');
  $('you').innerHTML=`Your view: <b>${esc(R.name)}</b> · <b>${esc(gnames)}</b> · <b>${esc(E.name)}</b>`;
  $('quick').innerHTML=GOALS.map(g=>`<button id="bar-goal-${g.id}" data-goal="${g.id}" aria-pressed="${GS.includes(g.id)}">${g.name}</button>`).join('')+`<button id="bar-goal-all" data-goal="all" aria-pressed="${GS.length===3}">All</button>`;
- $('app').innerHTML=body(R,G,E,gnames);
+ $('app').innerHTML=body(R,G,E,gnames);fixLinks();
 }
 function body(R,G,E,gnames){
  const mkey=G.id==='convert'?'conv':G.id==='engage'?'recirc':'ai';
@@ -385,24 +406,24 @@ function body(R,G,E,gnames){
    ${kpi(fmt(D.aiTotal),'AI search views',`Converting at ${pct(D.connect.aiConv,3)}`,GS.includes('ai'))}</div>`;
  else if(R.lobs)k=`<div class="kpis">${R.lobs.map(n=>{const r=L[n];const v=G.id==='convert'?pct(r.conv,3):G.id==='engage'?pct(r.recirc):fmt(r.ai);return kpi(v,`${n} · ${mlabel.toLowerCase()}`,`${fmt(r.views)} views`,true)}).join('')}</div>`;
  else k=lobKpis(L[R.lob]);
- let h=`<section class="hero"><div class="eyebrow">${esc(R.name)} · ${esc(gnames)}</div><h2 class="headline">${esc(R.head[G.id])}</h2>
+ let h=`<section class="hero" id="t-${R.id}-hero"><div class="eyebrow">${esc(R.name)} · ${esc(gnames)}</div><h2 class="headline">${esc(R.head[G.id])}</h2>
   <div class="for"><span>For <b>${esc(R.owner)}</b></span>${R.cares.map(c=>`<span class="care">${esc(c)}</span>`).join('')}</div>${k}
   ${GS.length>1?`<p class="hn">Leading with ${esc(G.name.toLowerCase())}; charts and articles are sorted by ${esc(G.id==='ai'?'AI views':G.label)}.</p>`:''}</section>`;
- h+=insights(R.ins);
+ h+=insights(R.ins,R);
  if(R.id==='all'){
   const panels=[`<div class="panel"><h4>${mlabel} by line of business</h4>${bars(ranked,mkey,'',mf)}<p class="note">Connect blog articles in each category.</p></div>`];
-  if(GS.includes('ai'))panels.push(`<div class="panel"><h4>AI search views on Connect, by month</h4><div class="spark">${D.aiMonths.map(([m,v])=>`<div><b>${fmt(v)}</b><i style="height:${(v/829*100).toFixed(0)}px"></i>${m}</div>`).join('')}</div><p class="note">Up 95% from June to November; peaked in September.</p></div>`);
-  if(GS.some(g=>g!=='ai'))panels.push(`<div class="panel"><h4>Where readers land on the main site</h4><div class="scroll"><table class="stack"><thead><tr><th>Section</th><th class="n">Conversion</th><th class="n">Exit rate</th><th class="n">Action rate</th></tr></thead><tbody>${D.sections.map(s=>`<tr><td>${s.k}</td><td class="n">${pct(s.conv,2)}</td><td class="n">${pct(s.exit,1)}</td><td class="n">${pct(s.act,2)}</td></tr>`).join('')}</tbody></table></div><p class="note">All traffic to these sections, not only visitors from Connect.</p></div>`);
-  h+=sec('How the lines of business compare','',`<div class="grid">${panels.join('')}</div>`);
+  if(GS.includes('ai'))panels.push(`<div class="panel" id="t-${R.id}-aimonths"><h4>AI search views on Connect, by month</h4><div class="spark">${D.aiMonths.map(([m,v])=>`<div><b>${fmt(v)}</b><i style="height:${(v/829*100).toFixed(0)}px"></i>${m}</div>`).join('')}</div><p class="note">Up 95% from June to November; peaked in September.</p></div>`);
+  if(GS.some(g=>g!=='ai'))panels.push(`<div class="panel" id="t-${R.id}-landing"><h4>Where readers land on the main site</h4><div class="scroll"><table class="stack"><thead><tr><th>Section</th><th class="n">Conversion</th><th class="n">Exit rate</th><th class="n">Action rate</th></tr></thead><tbody>${D.sections.map(s=>`<tr data-k="${esc(s.k)}"><td>${s.k}</td><td class="n">${pct(s.conv,2)}</td><td class="n">${pct(s.exit,1)}</td><td class="n">${pct(s.act,2)}</td></tr>`).join('')}</tbody></table></div><p class="note">All traffic to these sections, not only visitors from Connect.</p></div>`);
+  h+=sec('How the lines of business compare','',`<div class="grid">${panels.join('')}</div>`,`t-${R.id}-compare`);
   h+=sec('Benchmarks to test against','Baselines for each line of business. Judge top-of-funnel tests on engagement, not conversion alone.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Line of business</th><th class="n">Views</th><th class="n">Scroll</th><th class="n">Time</th><th class="n${G.id==='engage'?' sorted':''}">Recirc.</th><th class="n${G.id==='convert'?' sorted':''}">Conversion</th><th class="n${G.id==='ai'?' sorted':''}">AI views</th></tr></thead><tbody>
-  ${ranked.map(r=>`<tr><td>${r.k}</td><td class="n">${fmt(r.views)}</td><td class="n">${pct(r.scroll,0)}</td><td class="n">${Math.round(r.top)}s</td><td class="n">${pct(r.recirc)}</td><td class="n">${pct(r.conv,3)}</td><td class="n">${fmt(r.ai)}</td></tr>`).join('')}
-  <tr class="avg"><td>Blog average</td><td class="n">${fmt(D.blog.views)}</td><td class="n">${pct(D.blog.scroll,0)}</td><td class="n">${Math.round(D.blog.top)}s</td><td class="n">${pct(D.blog.recirc)}</td><td class="n">${pct(D.blog.conv,3)}</td><td class="n">${fmt(D.aiTotal)}</td></tr></tbody></table></div>`);
+  ${ranked.map(r=>`<tr data-k="${esc(r.k)}"><td>${r.k}</td><td class="n">${fmt(r.views)}</td><td class="n">${pct(r.scroll,0)}</td><td class="n">${Math.round(r.top)}s</td><td class="n">${pct(r.recirc)}</td><td class="n">${pct(r.conv,3)}</td><td class="n">${fmt(r.ai)}</td></tr>`).join('')}
+  <tr class="avg"><td>Blog average</td><td class="n">${fmt(D.blog.views)}</td><td class="n">${pct(D.blog.scroll,0)}</td><td class="n">${Math.round(D.blog.top)}s</td><td class="n">${pct(D.blog.recirc)}</td><td class="n">${pct(D.blog.conv,3)}</td><td class="n">${fmt(D.aiTotal)}</td></tr></tbody></table></div>`,`t-${R.id}-bench`);
  } else if(!R.lobs){
-  h+=sec(`How ${esc(R.lob.toLowerCase())} compares`,`${mlabel} across Connect blog categories.`,`<div class="panel">${bars(ranked,mkey,R.lob,mf)}</div>`);
+  h+=sec(`How ${esc(R.lob.toLowerCase())} compares`,`${mlabel} across Connect blog categories.`,`<div class="panel">${bars(ranked,mkey,R.lob,mf)}</div>`,`t-${R.id}-compare`);
  }
  if(R.build)h+=sec('Articles','Sorted by '+esc(G.id==='ai'?'conversion rate':G.label)+'. Titles open the live page.',`<div class="grid two">
    <div class="panel"><h4><i class="dot g"></i>Build on these</h4>${table(R.build,G,'build-'+R.id)}</div>
-   <div class="panel"><h4><i class="dot a"></i>Biggest opportunities</h4>${table(R.fix,G,'opp-'+R.id)}</div></div>`);
+   <div class="panel"><h4><i class="dot a"></i>Biggest opportunities</h4>${table(R.fix,G,'opp-'+R.id)}</div></div>`,`t-${R.id}-articles`);
  h+=actions(R.acts,G,E);
  if(GS.includes('ai'))h+=`<p class="note">AI search figures cover visitors referred by AI assistants. Bases are small, so treat rates as directional.</p>`;
  return h;
@@ -412,7 +433,7 @@ function full(){
  GS=[...ALL];const G=GOALS[0],E=EFFORT[1];
  $('you').innerHTML='<b>Full dashboard</b> · every area, every goal, all recommended steps';
  $('quick').innerHTML=ROLES.map(r=>`<button id="jump-${r.id}" data-jump="sec-${r.id}">${esc(r.name)}</button>`).join('');
- $('app').innerHTML=ROLES.map(r=>`<section id="sec-${r.id}" class="fullsec"><div class="greet">${esc(r.name)}</div>${body(r,G,E,'all goals')}</section>`).join('');
+ $('app').innerHTML=ROLES.map(r=>`<section id="sec-${r.id}" class="fullsec"><div class="greet">${esc(r.name)}</div>${body(r,G,E,'all goals')}</section>`).join('');fixLinks();
 }
 /* routing: on a real host each view is its own URL (?view=...), so page analytics see every view and how long it stays open */
 const HOSTED=!/claude|localhost|^$/i.test(location.hostname);
@@ -436,6 +457,7 @@ function render(){
 }
 
 document.addEventListener('click',e=>{
+ const tk=e.target.closest('[data-to]');if(tk){jump(tk);return}
  const c=e.target.closest('.chip');
  if(c&&c.dataset.g){toggleGoal(c.dataset.g);drawAsk();return}
  if(c){S[c.dataset.k]=c.dataset.v;drawAsk();return}
@@ -447,17 +469,21 @@ document.addEventListener('click',e=>{
  const q=e.target.closest('[data-goal]');
  if(q){const prev=[...S.goals];toggleGoal(q.dataset.goal);if(!S.goals.length)S.goals=prev;save();go('view');return}
 });
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const k=e.target.closest&&e.target.closest('[data-to]');if(k&&k===e.target){e.preventDefault();k.click()}});
 /* usage events go to this site's own /api/track (live deployment only) */
 const T={on:HOSTED,sid:''};
 try{T.sid=localStorage.getItem('acg-sid')||'';if(!/^[a-z0-9]{6,16}$/.test(T.sid)){T.sid=Math.random().toString(36).slice(2,12).padEnd(8,'0');localStorage.setItem('acg-sid',T.sid)}}catch(e){T.sid=Math.random().toString(36).slice(2,12).padEnd(8,'0')}
 function send(ev){if(!T.on)return;const body=JSON.stringify(Object.assign({},ev,{sid:T.sid,ref:REF}));try{if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([body],{type:'application/json'}))))fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}}
-let curV=key(MODE),since=document.visibilityState==='visible'?Date.now():0,acc={};
+let curV=key(MODE),since=document.visibilityState==='visible'?Date.now():0,acc={},sacc={};
 function tick(){if(since){acc[curV]=(acc[curV]||0)+(Date.now()-since)/1000;since=Date.now()}}
-function flush(){tick();for(const k in acc)if(acc[k]>=1)send({t:'time',v:k,s:Math.min(3600,Math.round(acc[k]))});acc={}}
+function flush(){tick();for(const k in acc)if(acc[k]>=1)send({t:'time',v:k,s:Math.min(3600,Math.round(acc[k]))});acc={};for(const k in sacc){const [vv,sc]=k.split('\u0001');if(sacc[k]>=1&&vv&&sc)send({t:'section',v:vv,sec:sc,s:Math.min(3600,Math.round(sacc[k]))})}sacc={}}
+/* which section sits at the middle of the screen, sampled once a second */
+function secLabel(){if(MODE!=='view'&&MODE!=='full')return '';const el=document.elementFromPoint(innerWidth/2,innerHeight/2);const s=el&&el.closest('.sec,.hero');if(!s)return '';const t=s.classList.contains('hero')?'Summary':((s.querySelector('header h3')||{}).textContent||'');const f=s.closest('.fullsec');const a=f?((f.querySelector('.greet')||{}).textContent||''):'';return ((a?a+' › ':'')+t).trim().slice(0,100)}
+setInterval(()=>{if(!T.on||document.visibilityState!=='visible')return;const l=secLabel();if(l){const k=curV+'\u0001'+l;sacc[k]=(sacc[k]||0)+1}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();since=0}else since=Date.now()});
 addEventListener('pagehide',flush);
 setInterval(()=>{if(document.visibilityState==='visible')flush()},60000);
-document.addEventListener('click',e=>{const el=e.target.closest('button[id],a[id]');if(el)send({t:'click',id:el.id,v:curV})},true);
+document.addEventListener('click',e=>{const el=e.target.closest('button[id],a[id],[data-track][id]');if(el){const n=el.childNodes[0];const l=(el.dataset.label||(n&&n.nodeType===3?n.textContent:el.textContent)||'').replace(/\s+/g,' ').trim().slice(0,80);send({t:'click',id:el.id,v:curV,l})}},true);
 function watchSections(){if(!T.on||MODE!=='full'||!('IntersectionObserver' in window))return;const seen=new Map();const io=new IntersectionObserver(es=>{for(const en of es)seen.set(en.target.id,en.intersectionRatio);let best=null,r=0;for(const [k,x] of seen)if(x>r){r=x;best=k}if(best){const nv='full:'+best.replace('sec-','');if(nv!==curV){tick();curV=nv;since=document.visibilityState==='visible'?Date.now():0}}},{threshold:[0,.25,.5,.75,1]});document.querySelectorAll('.fullsec').forEach(s=>io.observe(s))}
 if(!HOSTED)addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);if(['start','full','view'].includes(hsh)&&hsh!==MODE){MODE=hsh;render()}});
 render();
