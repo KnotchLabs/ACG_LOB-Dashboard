@@ -59,7 +59,7 @@ async function load(key){
   h+='<h2>Buttons and links clicked</h2>'+table(['Element ID','Clicks'],Object.entries(d.clicks).sort((a,b)=>b[1]-a[1]));
   h+='<h2>Recent activity</h2>'+table(['Time','Person','Event','Detail'],d.log.map(e=>[new Date(e.ts).toLocaleString(),e.em||e.ref,e.t,e.t==='click'?e.id+' (in '+name(e.v)+')':e.t==='time'?name(e.v)+' · '+mins(e.s):name(e.v)]));
   $('out').innerHTML=h;
- }catch(e){$('msg').innerHTML='<span class="err">Could not load usage. Check the deployment\'s Redis connection.</span>'}
+ }catch(e){$('msg').innerHTML='<span class="err">Could not load usage. Check the deployment\'s Supabase connection.</span>'}
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();load($('k').value)});
 try{const k=sessionStorage.getItem('acg-admin');if(k){$('k').value=k;load(k)}}catch(e){}

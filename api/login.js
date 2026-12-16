@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { redis } from './_redis.js';
+import { rpc } from './_db.js';
 import { EMAIL_RE, configured, makeCookie } from './_auth.js';
 
 // One step: the visitor sends their work email and the shared password.
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
     const who = createHash('sha256').update(ip + (process.env.HASH_SALT || '')).digest('hex').slice(0, 16);
     const bucket = Math.floor(Date.now() / 600000);
-    const [n] = await redis([['INCR', `acg:login:${who}:${bucket}`], ['EXPIRE', `acg:login:${who}:${bucket}`, '700']]);
+    const n = await rpc('acg_hit', { p_key: `login:${who}:${bucket}`, p_ttl: 700 });
     if (n > 10) return res.status(429).json({ error: 'Too many attempts. Try again in a few minutes.' });
   } catch { return res.status(500).json({ error: 'Try again' }); }
 
