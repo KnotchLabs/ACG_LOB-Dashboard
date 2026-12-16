@@ -18,6 +18,9 @@ h1,h2,h3{font-family:Arial,Helvetica,sans-serif;line-height:1.1;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.brand{position:fixed;right:16px;bottom:14px;z-index:6;padding:7px 11px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);line-height:0}
+.brand i{display:block;width:94px;height:20px;background:var(--ink);-webkit-mask:url(/knotch-logo.png) center/contain no-repeat;mask:url(/knotch-logo.png) center/contain no-repeat}
+@media print{.brand{position:static}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -161,6 +164,7 @@ th.sorted{color:var(--ink)}
 <p><b>How to read the numbers.</b> All figures are Knotch One tag and page metrics for Sep 16 – Dec 14, 2026. Conversion rate = distinct converting visitors ÷ all visitors for that tag or page, across ACG's configured line-of-business conversions on the main site. Multi-touch conversion rate counts visitors who read two or more pages on the way to converting. Recirculation rate = share of visits that go on to another page in the same session. "vs blog" compares with the Connect blog tag average. Effort is the work to make the change (low, medium), not the expected result. AI search figures sit on small bases and are directional.</p>
 </footer>
 
+<div class="brand" role="img" aria-label="Knotch"><i></i></div>
 <script>
 {
 const D={
