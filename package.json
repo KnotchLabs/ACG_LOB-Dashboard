@@ -1,0 +1,6 @@
+{
+  "name": "acg-connect-review",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}

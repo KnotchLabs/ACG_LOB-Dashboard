@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Dashboard usage</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#161412);--card:light-dark(#f3ede3,#22201d);--line:light-dark(#e3dacb,#3a3631);--ink:light-dark(#1d1b19,#f3eee7);--mute:light-dark(#6a645c,#a9a197);--red:#e4002b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h1{font:700 30px/1.1 Arial,sans-serif;margin:0 0 4px;border-top:6px solid var(--red);padding-top:18px}
+h2{font:700 19px Arial,sans-serif;margin:28px 0 8px}
+p{color:var(--mute);margin:0 0 14px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{font:16px Inter,Arial,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:260px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:99px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:7px}
+td{border-bottom:1px solid var(--line);padding:7px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.kpis div{border-top:2px solid var(--line);padding-top:6px}.kpis b{display:block;font-size:26px}
+.err{color:var(--red)}
+</style>
+</head>
+<body><div class="wrap">
+<h1>ACG dashboard usage</h1>
+<p>Private. Who opened the dashboard, which views they spent time in and what they clicked. People are identified by the ref code in the link you sent them.</p>
+<form id="f"><input id="k" type="password" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"><button>Load usage</button></form>
+<p id="msg"></p>
+<div id="out"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mins=s=>s>=60?(s/60).toFixed(1)+' min':Math.round(s)+' s';
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
+const name=v=>{if(v==='start')return 'Questions';if(v==='full')return 'Full dashboard';if(v.startsWith('full:'))return 'Full dashboard › '+v.slice(5);const [r,g,e]=v.split('.');return `${r} · ${(g||'').replace(/-/g,' + ')} · ${e}`};
+function table(head,rows){return `<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th${i?' class="n"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">No data yet</td></tr>`}</tbody></table></div>`}
+async function load(key){
+ $('msg').textContent='Loading…';
+ try{
+  const r=await fetch('/api/stats',{headers:{'x-admin-key':key}});
+  if(r.status===401){$('msg').innerHTML='<span class="err">That key is not right.</span>';return}
+  if(!r.ok)throw new Error();
+  const d=await r.json();$('msg').textContent='';
+  try{sessionStorage.setItem('acg-admin',key)}catch(e){}
+  const P=Object.entries(d.people);
+  const views=Object.keys({...d.views,...d.time}).map(v=>[name(v),d.views[v]||0,d.time[v]||0]).sort((a,b)=>b[2]-a[2]);
+  let h=`<div class="kpis"><div><b>${P.length}</b>people (ref codes)</div><div><b>${sum(d.views)}</b>views opened</div><div><b>${mins(sum(d.time))}</b>total time on page</div><div><b>${sum(d.clicks)}</b>clicks</div></div>`;
+  h+='<h2>By person</h2>'+table(['Ref code','Visits (devices)','Last seen','Time on page','Views opened','Clicks','Where they spent most time'],
+   P.map(([ref,p])=>{const top=Object.entries(p.time).sort((a,b)=>b[1]-a[1])[0];return [ref,p.sessions,p.meta.last?new Date(p.meta.last).toLocaleString():'',mins(sum(p.time)),sum(p.views),sum(p.clicks),top?name(top[0]):'']}).sort((a,b)=>String(b[2]).localeCompare(String(a[2]))));
+  h+='<h2>Views people lingered on</h2>'+table(['View','Times opened','Total time','Avg per open'],views.map(([v,n,t])=>[v,n,mins(t),n?mins(t/n):'']));
+  h+='<h2>Buttons and links clicked</h2>'+table(['Element ID','Clicks'],Object.entries(d.clicks).sort((a,b)=>b[1]-a[1]));
+  h+='<h2>Recent activity</h2>'+table(['Time','Ref code','Event','Detail'],d.log.map(e=>[new Date(e.ts).toLocaleString(),e.ref,e.t,e.t==='click'?e.id+' (in '+name(e.v)+')':e.t==='time'?name(e.v)+' · '+mins(e.s):name(e.v)]));
+  $('out').innerHTML=h;
+ }catch(e){$('msg').innerHTML='<span class="err">Could not load usage. Check the deployment\'s Redis connection.</span>'}
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();load($('k').value)});
+try{const k=sessionStorage.getItem('acg-admin');if(k){$('k').value=k;load(k)}}catch(e){}
+}
+</script>
+</body>
+</html>

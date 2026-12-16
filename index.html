@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACG Connect performance by line of business</title>
+<meta name="claude:search" content="A personalized client dashboard of AAA Connect blog performance for Auto Club Group. Visitors answer three quick questions (their area, the goal they want to move, and how much they can take on) and the page rebuilds its figures, insights, article lists and recommended actions around those answers. Covers membership, insurance, travel, automotive and other content. Warm off-white report with red accents.">
+<!-- KTag: paste the Knotch tag snippet here before deploying to Vercel -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#161412);--card:light-dark(#f3ede3,#22201d);--line:light-dark(#e3dacb,#3a3631);--ink:light-dark(#1d1b19,#f3eee7);--mute:light-dark(#6a645c,#a9a197);--red:#e4002b;--good:light-dark(#1f7a55,#5cc49a);--watch:light-dark(#a3620f,#e0a24a);--bar:light-dark(#3b3733,#cfc6ba);--hi:light-dark(#2d6b70,#6fb9be);--panel:light-dark(#fffdf9,#1e1c19);--hero:light-dark(#1f1c19,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,Helvetica,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+h1,h2,h3{font-family:Arial,Helvetica,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{border-top:6px solid var(--red);padding:24px 0 14px}
+.top .kicker{color:var(--red);font-weight:700;font-size:14px}
+.top .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:14px;color:var(--mute)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="kicker">Knotch × Auto Club Group · AAA Connect performance review</div>
+  <div class="meta"><span>Window: Sep 16 – Dec 14, 2026 (90 days)</span><span>Source: Knotch One, Auto Club Group account</span><span>Prepared by Knotch for Auto Club Group</span></div>
+</div></header>
+
+<style>
+.ace{padding:20px 0 40px}
+.ace h1{font-size:clamp(30px,4.4vw,46px);max-width:20ch;margin-bottom:8px}
+.ace>p{color:var(--mute);margin:0 0 22px;max-width:65ch}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.q .n{font-size:13px;color:var(--red);font-weight:700}
+.q h2{font-size:20px;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);text-align:left;line-height:1.25}
+.chip small{display:block;color:var(--mute);font-size:12px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] small{color:var(--bg);opacity:.8}
+.chip:focus-visible,.go:focus-visible,.edit:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.go{min-height:48px;padding:10px 26px;border-radius:99px;border:0;background:var(--red);color:#fff;font-weight:700;margin-top:8px}
+.go:disabled{opacity:.4;cursor:default}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}.ctas .go{margin:0}
+.ghost{min-height:48px;padding:10px 22px;border-radius:99px;border:1.5px solid var(--ink);background:none;font-weight:700}.ghost:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.fullsec{padding-top:18px;margin-top:34px;border-top:6px solid var(--red)}.fullsec:first-child{margin-top:0}
+.fullsec>.greet{font:700 26px Arial,Helvetica,sans-serif;margin-bottom:14px}
+</style>
+<section class="ace wrap" id="ace" hidden>
+  <h1>Let's tailor this review to you</h1>
+  <p>Answer three quick questions. The figures, insights, articles and recommendations below will change to match your area and what you want to move this quarter.</p>
+  <div class="q"><div class="n">1 of 3</div><h2>Which area do you own?</h2><div class="chips" id="q-role"></div></div>
+  <div class="q"><div class="n">2 of 3</div><h2>What do you most want to move?</h2><div class="chips" id="q-goal"></div></div>
+  <div class="q"><div class="n">3 of 3</div><h2>How much can your team take on this quarter?</h2><div class="chips" id="q-effort"></div></div>
+  <div class="ctas"><button class="go" id="go" data-id="btn-show-my-view" disabled>Show my view</button><button class="ghost" id="seefull" data-id="btn-full-dashboard">See full dashboard</button></div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:10px}
+.bar .you{font-size:14px;color:var(--mute)}
+.bar .range{font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.bar .you b{color:var(--ink)}
+.edit{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--ink);background:none;font-weight:600;font-size:14px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.quick button{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.quick button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+main{padding:28px 0 64px}
+.hero{background:var(--hero);color:#f6f1ea;border-radius:16px;padding:clamp(22px,4vw,40px);margin-bottom:8px}
+.hero .eyebrow{color:#ff5a6e;font-weight:700;font-size:14px}
+.hero .headline{font-size:clamp(28px,3.6vw,42px);line-height:1.08;margin:8px 0 16px;max-width:24ch;color:#fff}
+.for{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:#cfc6ba;margin-bottom:26px}
+.for b{color:#fff}
+.care{border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:13px}
+.hn{font-size:13px;color:#b9b0a4;margin:16px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid rgba(255,255,255,.16)}
+.kpi{padding:16px 18px 4px 0;border-right:1px solid rgba(255,255,255,.12);margin-right:18px}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:13px;color:#b9b0a4}
+.kpi.focus .l{color:#ff5a6e;font-weight:600}
+.kpi .v{font:700 clamp(26px,3vw,34px)/1.15 Arial,Helvetica,sans-serif;color:#fff;margin:4px 0 2px}
+.kpi .c{font-size:13px;color:#b9b0a4}
+.up{color:#6fd3a6}.dn{color:#f0b35a}
+.sec{margin-top:48px}
+.sec>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:16px}
+.sec>header h3{font-size:22px;margin:0}
+.sec>header p{margin:0;font-size:14px;color:var(--mute)}
+h4{font:700 16px/1.3 Arial,Helvetica,sans-serif;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h4.sub{margin:22px 0 10px;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}.dot.g{background:var(--good)}.dot.a{background:var(--watch)}
+.sowhat{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.sowhat>div{scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
+.sowhat>div.match{border-color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
+.sowhat em{position:absolute;top:12px;right:12px;font-style:normal;font-size:11px;font-weight:700;color:var(--red)}
+.sowhat .num{font:700 26px/1.1 Arial,Helvetica,sans-serif}
+.sowhat .cap{font-size:12.5px;line-height:1.35;color:var(--mute);margin:4px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sowhat b{display:block;font-size:15px;line-height:1.3;margin-bottom:4px}
+.sowhat p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+.arts{list-style:none;margin:0;padding:0}
+.arts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.arts li:first-child{border-top:0;padding-top:0}
+.at a{font-weight:600;line-height:1.35}
+.at .tag{display:block;width:max-content;margin-top:6px}
+.why{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}.why b{color:var(--watch);font-weight:700}
+.sts{display:flex;gap:14px;text-align:right}
+.st{display:flex;flex-direction:column;font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute);min-width:4.2em}
+.st small{font-size:11px}
+.st.on{color:var(--ink);font-weight:700}
+@media(max-width:520px){.arts li{grid-template-columns:1fr}.sts{justify-content:flex-start;text-align:left}}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.acts li{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:10px;padding:14px 16px}
+.acts p{margin:0 0 8px;font-weight:600;line-height:1.4}
+.am{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);align-items:center}
+.am b{color:var(--ink);font-weight:600}
+.pill{border-radius:99px;padding:2px 10px;font-weight:700;font-size:12px}
+.pill.lo{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.pill.md{background:color-mix(in srgb,var(--watch) 18%,transparent);color:var(--watch)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line);padding:8px;font-size:13px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.avg td{font-weight:700;border-top:2px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.sorted{color:var(--ink)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.br .t{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--bar);border-radius:99px}
+.br.me .t i{background:var(--hi)}.br.me{font-weight:700}
+.br .x{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.spark{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.spark div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.spark i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0}
+.spark div:nth-child(4) i{background:var(--hi)}
+.spark b{color:var(--ink);font-size:13px}
+.empty{color:var(--mute);font-size:15px}
+.greet{font-size:14px}
+@media(max-width:700px){.who{grid-template-columns:1fr}.quick{margin-left:0}}
+</style>
+<div class="bar" id="bar" hidden><div class="wrap">
+  <span class="range" title="Date range for every figure on this page">Sep 16 – Dec 14, 2026 · 90 days</span>
+  <span class="you" id="you"></span>
+  <button class="edit" id="edit" data-id="btn-change-answers">Change my answers</button>
+  <button class="edit" id="tofull" data-id="btn-full-dashboard-bar">See full dashboard</button>
+  <span class="quick" id="quick" aria-label="Switch goal"></span>
+</div></div>
+<main class="wrap" id="app" hidden></main>
+
+<footer class="wrap" style="padding:0 20px 40px;font-size:13px;color:var(--mute)">
+<p><b>How to read the numbers.</b> All figures are Knotch One tag and page metrics for Sep 16 – Dec 14, 2026. Conversion rate = distinct converting visitors ÷ all visitors for that tag or page, across ACG's configured line-of-business conversions on the main site. Multi-touch conversion rate counts visitors who read two or more pages on the way to converting. Recirculation rate = share of visits that go on to another page in the same session. "vs blog" compares with the Connect blog tag average. Effort is the work to make the change (low, medium), not the expected result. AI search figures sit on small bases and are directional.</p>
+</footer>
+
+<script>
+{
+const D={
+ blog:{conv:0.108,multi:0.419,recirc:2.88,scroll:32.5,top:54.9,views:448072,aiConv:0.260},
+ connect:{views:747539,visits:620012,conv:0.120,recirc:2.68,aiConv:0.372,aiMulti:1.95},
+ lob:[
+  {k:'Membership',views:61031,conv:0.182,multi:0.513,recirc:7.55,scroll:37.0,top:73.3,convs:1352,pages:407,ai:189,aiConv:1.140},
+  {k:'Insurance',views:44538,conv:0.104,multi:0.469,recirc:3.28,scroll:30.3,top:63.1,convs:555,pages:383,ai:123,aiConv:0.866},
+  {k:'Travel',views:50357,conv:0.070,multi:0.294,recirc:5.09,scroll:35.8,top:64.5,convs:761,pages:780,ai:250,aiConv:0.671},
+  {k:'Automotive',views:115366,conv:0.159,multi:0.547,recirc:2.10,scroll:37.5,top:75.2,convs:1821,pages:914,ai:917,aiConv:0.243},
+  {k:'Home',views:24130,conv:0.127,multi:0.530,recirc:5.10,scroll:34.8,top:79.8,convs:356,pages:189,ai:52,aiConv:3.365},
+  {k:'Money',views:15564,conv:0.096,multi:0.533,recirc:5.02,scroll:28.5,top:47.8,convs:273,pages:254,ai:21,aiConv:1.984},
+  {k:'Discounts & Rewards',views:45002,conv:0.140,multi:0.423,recirc:4.33,scroll:31.0,top:37.2,convs:628,pages:347,ai:488,aiConv:0.861}
+ ],
+ aiTotal:2229,
+ aiMonths:[['Jun',348],['Jul',424],['Aug',589],['Sep',829],['Oct',726],['Nov',679]],
+ sections:[
+  {k:'Insurance section',conv:1.074,exit:91.8,act:0.21},
+  {k:'Automotive (main site)',conv:0.436,exit:92.8,act:0.62},
+  {k:'Membership section',conv:0.271,exit:95.3,act:0.22},
+  {k:'Discounts section',conv:0.259,exit:93.0,act:1.96},
+  {k:'Travel section',conv:0.180,exit:97.7,act:2.41}
+ ]
+};
+const U='https://www.acg.aaa.com';
+const fmt=n=>n.toLocaleString('en-US');
+const pct=(n,d=2)=>n.toFixed(d)+'%';
+const x=(a,b)=>(a/b).toFixed(1)+'×';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=D.lob.reduce((o,r)=>(o[r.k]=r,o),{});
+
+const GOALS=[
+ {id:'convert',name:'More conversions',sub:'Readers who join, quote or book',metric:'c',label:'conversion rate'},
+ {id:'engage',name:'Keep readers exploring',sub:'Recirculation and depth',metric:'r',label:'recirculation rate'},
+ {id:'ai',name:'Get found in AI search',sub:'ChatGPT, Gemini, Claude and others',metric:'c',label:'conversion rate'}
+];
+const EFFORT=[
+ {id:'quick',name:'Quick wins',sub:'Low-effort changes only'},
+ {id:'full',name:'A fuller plan',sub:'Quick wins plus bigger changes'}
+];
+
+const A=(t,u,v,c,r,n,why,y)=>({t,u,v,c,r,n,why,y});
+const ROLES=[
+{id:'all',name:'All of Connect',sub:'Content lead view',owner:'ACG Connect content team',
+ cares:['Showing Connect’s impact on business results, not just traffic','Aligning blog CTAs with the main-site pages readers land on','Engagement benchmarks per line of business'],
+ head:{convert:'Membership converts best; automotive brings the most readers but keeps the fewest',engage:'Membership and home keep readers moving; automotive and member stories lose them after one page',ai:'AI search traffic to Connect nearly doubled since June, and auto and travel take over half of it'},
+ ins:[
+  {"g": "convert", "n": "0.182%", "l": "membership conversion, highest on Connect", "b": "Membership is the model to copy", "p": "Its \"how do I\" articles link straight to a membership action."},
+  {"g": "engage", "n": "2.10%", "l": "automotive recirculation, lowest on Connect", "b": "Automotive is the biggest opportunity", "p": "The most readers of any area (115,366 views), but most leave after one page."},
+  {"g": "engage", "n": "29%", "l": "of Connect views go to four member stories", "b": "Member stories have untapped reach", "p": "Under 0.6% of those readers go on to another page."},
+  {"g": "convert", "n": "1.07% / 0.18%", "l": "insurance vs travel section conversion", "b": "Landing pages decide the outcome", "p": "Travel gets the most clicks on the main site but converts least."},
+  {"g": "ai", "n": "+95%", "l": "AI search views, June to November", "b": "AI search is growing", "p": "AI visitors convert at 0.372%, 3.1× the Connect rate."},
+  {"g": "ai", "n": "6%", "l": "of Connect AI views land on insurance", "b": "Insurance is under-cited", "p": "Automotive gets 41%. Insurance is the clearest AI gap."}
+ ],
+ acts:[
+  {a:'Review each line-of-business view with its content owner and agree one test per area for Q1',o:'ACG content team + Knotch',e:'Low',m:'Test launched per line of business',g:['convert','engage','ai']},
+  {a:'Share the main-site section table with the line-of-business teams to align CTA destinations',o:'Kevin',e:'Low',m:'Exit rate on the landing pages blog readers reach',g:['convert']},
+  {a:'Confirm the traffic source for member story pages and add a next-step module',o:'Kevin + Allisun',e:'Low',m:'Recirculation on member story pages',g:['engage','convert']},
+  {a:'Use the benchmark table as the scorecard for every test-and-learn',o:'Knotch',e:'Low',m:'Recirculation and scroll vs line-of-business baseline',g:['engage']},
+  {a:'Add short question-and-answer summaries to the top 5 insurance and membership articles to improve AI citation',o:'Kevin + Knotch',e:'Medium',m:'Monthly AI search views by line of business',g:['ai']},
+  {a:'Report AI search views and conversion by line of business monthly',o:'Knotch',e:'Low',m:'AI search views and conversion rate',g:['ai']}
+ ]},
+{id:'membership',lob:'Membership',name:'Membership & brand',sub:'Membership articles',owner:'Membership & brand',
+ cares:['Growing membership in a way that fits the brand','Helping readers find the right membership level','App adoption: digital card and maps'],
+ head:{convert:'Articles about choosing a plan convert best; the free-membership article still leads on volume',engage:'Price and gift articles keep readers moving; member stories and app content don’t',ai:'Membership is a small slice of AI traffic, but those visitors convert at 1.14%'},
+ ins:[
+  {"g": "convert", "n": "1.67%", "l": "conversion on the retirees plan-choice article", "b": "Choosing a plan converts best", "p": "9.2× the membership average."},
+  {"g": "convert", "n": "230", "l": "conversions from the free-membership article", "b": "\"Free\" still leads on volume", "p": "The most of any membership article, from 4,340 views."},
+  {"g": "engage", "n": "16.4%", "l": "of \"How much is a membership?\" readers keep going", "b": "Price content keeps readers moving", "p": "The holiday gift article does even better: 20.6%."},
+  {"g": "engage", "n": "3.9%", "l": "recirculation on the app guide", "b": "App content can go further", "p": "Few readers continue, so the app benefits don’t land."},
+  {"g": "engage", "n": "<0.6%", "l": "recirculation on member stories", "b": "Member stories need a next step", "p": "214,638 views with no clear path to plans."},
+  {"g": "ai", "n": "1.14%", "l": "conversion from AI search visitors", "b": "AI visitors arrive ready to join", "p": "6.3× the membership rate, from a small base (189 views)."}
+ ],
+ build:[A('Choosing the Right AAA Membership for Retirees','/connect/blogs/6c/membership/best-aaa-membership-level-for-retirees',1004,1.667,12.4,50,'Plan choice'),A('How to Use Your AAA Membership: First 90 Days','/connect/blogs/6c/membership/how-to-use-your-aaa-membership-in-the-first-90-days',2035,1.137,3.1,48,'Converts'),A('6 AAA Membership Myths Debunked','/connect/blogs/6c/membership/aaa-membership-myths-debunked',2192,1.126,5.6,45,'New, converting'),A('How Much is a AAA Membership?','/connect/blogs/5c/membership/how-much-is-a-aaa-membership',3050,0.386,16.4,141,'Price'),A('How to Get a Free AAA Membership','/connect/blogs/5c/membership/how-to-get-a-free-aaa-membership',4340,0.300,10.2,230,'Volume leader'),A('Why a AAA Membership is the Perfect Holiday Gift','/connect/blogs/5c/membership/why-aaa-membership-is-perfect-holiday-gift',2007,0.492,20.6,45,'In season')],
+ fix:[A('Dasom and AAA (member story)','/connect/aaa-membership/dasom-and-aaa',119884,0.006,0.1,18,'Add next step','The most-viewed page on Connect (119,884 views), but only 0.1% of readers go on. A plan-finder link would put that reach to work.'),A('Cindy and AAA (member story)','/connect/aaa-membership/cindy-and-aaa',47187,0.010,0.4,28,'Add next step','47,187 views and 0.4% go on to another page. A clear path from the story to a membership plan would put that reach to work.'),A('Malinda and AAA (member story)','/connect/aaa-membership/malinda-and-aaa',41034,0.024,0.6,36,'Add next step','41,034 views and 0.6% recirculation. Readers finish the story and leave.'),A('Be Aware: DMV Traffic Ticket Scam','/connect/blogs/5c/membership/dmv-traffic-ticket-scam',1396,0.103,1.0,4,'Add next step','1,396 views but 1.0% go on and only 4 conversions. Tying the warning to a membership benefit gives readers a reason to stay.'),A('AAA Members Can Save Big on Smart Home Devices','/connect/blogs/6c/membership/how-aaa-members-can-save-on-smart-home-devices',1362,0.329,2.6,6,'Add next step','1,362 views and 2.6% go on. Few readers act on the savings message (6 conversions).'),A('How to Use the AAA Mobile App: Your Complete Guide','/connect/blogs/5c/membership/how-to-use-the-aaa-mobile-app',1272,0.300,3.9,57,'App benefit','3.9% go on, about half the membership average (7.55%). Leading with member benefits (digital card, maps) could keep more readers moving.')],
+ acts:[
+  {a:'Add a "which membership level fits you" link to each member story page',o:'Allisun',e:'Low',m:'Recirculation on member story pages (now under 0.6%)',g:['engage','convert']},
+  {a:'Lead the app guide with the digital membership card and maps, then link to roadside assistance',o:'Allisun',e:'Low',m:'Recirculation on the app guide (now 3.9%)',g:['engage']},
+  {a:'Feature the holiday gift article in December email and social',o:'Kevin',e:'Low',m:'Conversions on the gift article through Dec 31',g:['convert']},
+  {a:'Add a slim "compare plans" block (or "see your plan price" link) after the "3 ways to get free membership" section',o:'Kevin + Allisun',e:'Medium',m:'Conversion on the free-membership article',g:['convert']},
+  {a:'Add a short plain-language answer at the top of the cost, renewal and transfer articles so AI tools can quote them',o:'Kevin',e:'Low',m:'AI search views on membership (189 in 90 days)',g:['ai']},
+  {a:'Write a "AAA membership levels compared" article built around the questions people ask AI tools',o:'Kevin + Allisun',e:'Medium',m:'AI search views and conversions on the new article',g:['ai','convert']}
+ ]},
+{id:'insurance',lob:'Insurance',name:'Insurance',sub:'Insurance articles and CTA test',owner:'Insurance content',
+ cares:['Clear before-and-after results on CTA changes','More insurance visibility in AI answers','Guiding readers through the funnel at their own pace'],
+ head:{convert:'Softer CTAs on new insurance articles convert at 3.5× the category average',engage:'Recirculation climbs at each funnel stage; four high-traffic "what if" articles are next',ai:'Insurance gets 6% of Connect’s AI traffic, the clearest gap to close'},
+ ins:[
+  {"g": "convert", "n": "3.5×", "l": "net-new CTA articles vs insurance average", "b": "The CTA test is working", "p": "0.367% conversion vs 0.104% across all insurance articles."},
+  {"g": "convert", "n": "0.079% → 0.153%", "l": "conversion, entry points to bottom of funnel", "b": "Conversion rises down the funnel", "p": "Nurture articles sit in the middle at 0.105%."},
+  {"g": "engage", "n": "2.2×", "l": "recirculation on updated articles vs category", "b": "Updated articles keep readers moving", "p": "Conversion hasn’t followed yet (0.094%, 1,393 views)."},
+  {"g": "engage", "n": "29%", "l": "of insurance views on four \"what if\" articles", "b": "\"What if\" articles are next", "p": "Recirculation is under 2% on all four."},
+  {"g": "ai", "n": "123", "l": "AI search views in 90 days", "b": "Insurance is under-cited", "p": "Those visitors convert at 0.87%, so reach is the gap, not quality."}
+ ],
+ build:[A('What’s the Difference Between At-Fault and No-Fault Accidents?','/connect/blogs/6c/insurance/whats-the-difference-between-at-fault-and-no-fault-accidents',1710,2.516,19.9,78,'Best converter'),A('Car Insurance Coverage Explained','/connect/blogs/6c/insurance/car-insurance-coverage-explained',1354,1.693,8.6,56,'Net-new CTA'),A('Do You Know Enough About Your Home Insurance?','/connect/blogs/4c/insurance/know-enough-home-insurance',537,0.531,34.3,85,'Top recirculation'),A('Lifecycle of a Car Insurance Claim','/connect/blogs/4c/insurance/understanding-car-insurance-claim-process',820,0.297,11.4,34,'Nurture')],
+ fix:[A('El Niño Outlook: Prepare Your Car, Home and Insurance','/connect/blogs/6c/insurance/el-nino-outlook-how-to-prepare-your-car-home-and-insurance-for-severe-weather',5409,0.155,0.5,15,'High traffic','The most-read insurance article (5,409 views) with the lowest recirculation (0.5%). A "review your coverage" link fits the topic.'),A('What If Someone Keys My Car?','/connect/blogs/6c/insurance/what-if-someone-keys-my-car',3229,0.163,0.8,12,'Add next step','3,229 views and 0.8% go on. Readers arrive with a coverage question; a "review your coverage" link answers it.'),A('What If My Child Causes Damage Driving a Golf Cart?','/connect/blogs/6c/insurance/what-if-my-child-causes-damage-driving-a-golf-cart',2550,0.197,0.6,16,'Add next step','2,550 views and 0.6% go on. Same coverage question, same opportunity for a soft CTA.'),A('What if an Uninsured Driver Hits My Car?','/connect/blogs/6c/insurance/what-if-an-uninsured-driver-hits-my-car',1862,0.659,1.9,16,'Add next step','Converts well (0.66%) but only 1.9% go on. A nurture link could lift both.'),A('Who Is Responsible When Your Tree Falls on a Neighbor’s Property?','/connect/blogs/4c/insurance/fallen-tree-removal',1377,0.032,0.7,15,'Add next step','The lowest conversion here (0.03%) and 0.7% recirculation from 1,377 views.')],
+ acts:[
+  {a:'Apply the net-new CTA language ("review your coverage", "get the right coverage") to the 4 "what if" articles',o:'Kevin',e:'Low',m:'Recirculation on those pages (now under 2%)',g:['engage','convert']},
+  {a:'Confirm every older article in the CTA swap is tagged "Updated content" (4 are today) so before-and-after reads cleanly',o:'Kevin + Knotch',e:'Low',m:'Before-and-after conversion on swapped pages',g:['convert']},
+  {a:'Link each entry-point article to one nurture article (coverage explained, claim lifecycle)',o:'Kevin',e:'Medium',m:'Entry-point recirculation (now 3.9%)',g:['engage','convert']},
+  {a:'Add short question-and-answer summaries to the top 5 insurance articles',o:'Kevin + Knotch',e:'Medium',m:'AI search views on insurance (123 in 90 days)',g:['ai']},
+  {a:'Add a plain-language definition at the top of coverage articles that AI tools can quote',o:'Kevin',e:'Low',m:'AI search views on coverage articles',g:['ai']}
+ ]},
+{id:'travel',lob:'Travel',name:'Travel',sub:'Travel articles',owner:'Travel content',
+ cares:['Turning travel reading into bookings','Interactive tools inside articles (hotel finder, city dropdown)','Sponsored content that serves sponsors and readers'],
+ head:{convert:'Travel converts least of any line of business; planning articles with a booking step are the exception',engage:'Travel readers stay longest; the next step is giving them somewhere to go',ai:'Travel is the third-largest AI entry point on Connect'},
+ ins:[
+  {"g": "convert", "n": "0.070%", "l": "travel conversion, lowest on Connect", "b": "Lowest conversion of any area", "p": "About a third below the blog average (0.108%)."},
+  {"g": "convert", "n": "1.69%", "l": "conversion on \"Fall & holiday travel\"", "b": "Planning plus a booking step works", "p": "It also keeps 30.6% of readers moving."},
+  {"g": "engage", "n": "113s", "l": "average time on the Rose Parade guide", "b": "Long reads need a next step", "p": "Readers stay, then leave without a link to follow."},
+  {"g": "convert", "n": "97.7%", "l": "exit rate on the main-site travel section", "b": "Clicks, not bookings", "p": "Highest action rate on the main site (2.41%), but 0.18% conversion."},
+  {"g": "ai", "n": "0.67%", "l": "conversion from AI search visitors", "b": "AI visitors find planning content", "p": "9.6× the travel average, from 250 views."}
+ ],
+ build:[A('Fall & Holiday Travel Made Easy: Booking Hotels and Airfare','/connect/blogs/5c/travel/fall-and-holiday-travel-tips',859,1.695,30.6,67,'Model page'),A('Evacuating During a Hurricane? Plan Your Move to Safety','/connect/blogs/5c/travel/how-to-plan-to-evacuate-during-a-hurricane',2237,1.063,2.7,56,'Converts'),A('Is Travel Insurance Worth It?','/connect/blogs/5c/travel/is-travel-insurance-worth-it',832,0.355,13.3,40,'Cross-sell'),A('Best Road Trips in the USA: Tennessee','/connect/blogs/5c/travel/best-road-trips-in-the-usa-tennessee',1665,0.299,9.2,28,'Itinerary')],
+ fix:[A('2026 Rose Parade Guide','/connect/blogs/5c/travel/rose-parade-guide',414,0.087,5.5,21,'Seasonal: Jan 1','Readers spend 113 seconds here and the event is Jan 1, but only 0.09% convert. A booking step fits the timing.'),A('Explore These 7 U.S. Christmas Markets','/connect/blogs/5c/travel/us-christmas-markets',390,0.114,8.2,33,'In season','In season now. 8.2% go on but only 0.11% convert. A hotel or trip link could turn interest into bookings.'),A('How to Island Hop in Hawaii','/connect/blogs/5c/travel/hawaiian-island-hopping-guide',317,0.093,2.3,25,'Long read','Readers spend 109 seconds, yet only 2.3% go on. A cruise or hotel link gives them somewhere to go.'),A('Get Real: New REAL ID Requirements','/connect/blogs/5c/travel/real-id-requirements',317,0.089,2.4,32,'Add service link','A timely topic with 2.4% recirculation. Pointing readers to AAA\'s in-branch REAL ID service is a natural next step.')],
+ acts:[
+  {a:'Add a booking step to the Rose Parade and Christmas markets guides before the holiday peak',o:'Marti',e:'Low',m:'Conversions on those guides through Jan 1',g:['convert']},
+  {a:'Link the REAL ID article to the in-branch REAL ID service page',o:'Marti',e:'Low',m:'Recirculation on the REAL ID article (now 2.4%)',g:['engage','convert']},
+  {a:'Review the travel section landing experience with the travel team (97.7% exit rate)',o:'Kevin',e:'Low',m:'Travel section exit rate',g:['convert']},
+  {a:'Add a "check hotel rates in [city]" link or the hotel finder after each destination in list articles',o:'Marti',e:'Medium',m:'Recirculation on list articles',g:['engage','convert']},
+  {a:'Open destination guides with a short summary (best time to go, how long, where to stay) that AI tools can quote',o:'Marti',e:'Low',m:'AI search views on travel (250 in 90 days)',g:['ai']}
+ ]},
+{id:'automotive',lob:'Automotive',name:'Automotive',sub:'Automotive articles',owner:'Automotive content',
+ cares:['Largest source of Connect readers and AI search traffic','Connecting readers to roadside, approved repair and membership'],
+ head:{convert:'Articles that point to an AAA service convert; maintenance tips don’t',engage:'Automotive has Connect’s biggest audience and the lowest recirculation',ai:'41% of Connect’s AI search traffic lands on automotive articles'},
+ ins:[
+  {"g": "convert", "n": "3.34%", "l": "conversion on \"What is AAA Approved Auto Repair?\"", "b": "Service-linked articles convert", "p": "Out-of-state registration drove 327 conversions."},
+  {"g": "engage", "n": "2.10%", "l": "recirculation, lowest on Connect", "b": "Largest audience, fewest moving on", "p": "115,366 views, 26% of all blog views."},
+  {"g": "engage", "n": "21,426", "l": "views on three maintenance tip articles", "b": "Top tips are the biggest opportunity", "p": "Battery, winter gas and maintenance: under 1.6% recirculation."},
+  {"g": "ai", "n": "41%", "l": "of Connect AI views land on automotive", "b": "The main AI entry point", "p": "But they convert at 0.24%, below the 0.372% AI average."}
+ ],
+ build:[A('What Is AAA Approved Auto Repair?','/connect/blogs/5c/auto/what-is-aaa-approved-auto-repair',503,3.342,16.2,268,'Service link'),A('Out-of-State Car Registration: A Complete How-To Guide','/connect/blogs/4c/auto/out-of-state-car-registration',1269,1.170,20.2,327,'Top converter'),A('How to Protect Your Car from Weather and Animal Damage','/connect/blogs/5c/auto/how-to-protect-your-car-from-weather-and-animal-damage',5602,1.238,9.8,78,'Insurance tie-in'),A('What Is a Multi-Point Car Inspection?','/connect/blogs/4c/auto/what-is-a-multi-point-car-inspection',1099,1.043,8.2,101,'Service link')],
+ fix:[A('Car Battery Life: Warning Signs and Ways to Get Help','/connect/blogs/4c/auto/car-battery-life-warning-signs-and-ways-to-get-help',8606,0.044,1.6,46,'High traffic','8,606 views, the most of any automotive article, but 0.04% convert. Its "ways to get help" section is a natural place for roadside and battery service.'),A('Everything You Need to Know About Winter-Blend Gas','/connect/blogs/4c/auto/what-to-know-about-gasoline-blends-summer-vs-winter',6901,0.070,0.6,21,'Add next step','6,901 views and 0.6% go on. A seasonal next step, like a winter battery check, could keep readers moving.'),A('Best Preventive Maintenance for Your Car','/connect/blogs/4c/auto/best-preventive-maintenance-for-your-car',5919,0.144,1.1,28,'Add service link','5,919 views and 1.1% go on. Pointing readers to AAA Approved Auto Repair, the best-converting automotive article (3.34%), fits the topic.')],
+ acts:[
+  {a:'Add a battery-service / roadside link in the "ways to get help" section of the car battery article',o:'Kevin',e:'Low',m:'Recirculation on the battery article (now 1.6%)',g:['engage','convert','ai']},
+  {a:'Link maintenance and inspection articles to "What is AAA Approved Auto Repair?"',o:'Kevin',e:'Low',m:'Mid-touch conversions on the approved repair article',g:['convert','engage']},
+  {a:'Confirm the automotive content owner for this view',o:'Kevin',e:'Low',m:'—',g:['convert','engage','ai']},
+  {a:'Add an "AAA can help" box to the top 10 automotive articles by AI traffic',o:'Kevin + Knotch',e:'Medium',m:'AI search conversion on automotive (now 0.24%)',g:['ai','convert']}
+ ]},
+{id:'more',lobs:['Home','Money','Discounts & Rewards'],name:'Home, money & discounts',sub:'Smaller categories',owner:'ACG Connect content team',
+ cares:['Coverage across every content category'],
+ head:{convert:'Pet content converts across home and discounts',engage:'Home and money keep readers moving at about 1.8× the blog average',ai:'Discounts draws 22% of Connect’s AI traffic'},
+ ins:[
+  {"g": "engage", "n": "1.8×", "l": "the blog recirculation average, home and money", "b": "Home and money keep readers moving", "p": "Both above 5% recirculation."},
+  {"g": "convert", "n": "76 + 76", "l": "conversions from two pet articles", "b": "Pet content converts", "p": "Pet insurance (home) and pet deals (discounts), about 1,000 views or fewer each."},
+  {"g": "ai", "n": "22%", "l": "of Connect AI views land on discounts", "b": "Discounts has the AI reach", "p": "Converting at 0.86%."},
+  {"g": "engage", "n": "37s", "l": "average time on discounts articles", "b": "Discounts readers skim", "p": "The shortest time on page of any area."}
+ ],
+ build:[A('How and When to Start a Custodial Roth IRA for Kids','/connect/blogs/4c/money/how-and-when-to-start-a-custodial-roth-ira-for-kids',946,0.368,21.5,90,'Money'),A('What Does Pet Insurance Cover?','/connect/blogs/4c/home/what-does-pet-insurance-cover',1005,0.392,11.7,76,'Home'),A('AAA Member Exclusive Pet Deals & Savings','/connect/blogs/4c/discounts/aaa-member-pet-discounts',737,0.262,8.2,76,'Discounts')],
+ fix:[A('Save More with Gift Cards, Online Mall & Cashback Visa','/connect/blogs/4c/discounts/aaa-member-gift-cards',15362,0.306,3.6,122,'High traffic','15,362 views, the most in discounts, but 3.6% go on. Linking the membership gift article fits the season.')],
+ acts:[
+  {a:'Link the gift cards article to the membership gift article for the holidays',o:'Kevin',e:'Low',m:'Recirculation on gift cards (now 3.6%)',g:['engage','convert']},
+  {a:'Report on these three categories quarterly',o:'Knotch',e:'Low',m:'—',g:['convert','engage','ai']},
+  {a:'Connect pet content across home, discounts and the pet membership campaign landing page',o:'Kevin',e:'Medium',m:'Conversions from pet-related pages',g:['convert','engage']}
+ ]}
+];
+
+/* ---------- state ---------- */
+let S={role:null,goals:[],effort:null};let GS=[];
+try{const s=JSON.parse(localStorage.getItem('acg-ace-v1')||'null');if(s&&s.role){S=s;if(!Array.isArray(S.goals))S.goals=S.goal?[S.goal]:[];delete S.goal}}catch(e){}
+const ALL=GOALS.map(g=>g.id);
+const save=()=>{try{localStorage.setItem('acg-ace-v1',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function chips(el,list,key){
+ $(el).innerHTML=list.map(o=>`<button class="chip" id="${key}-${o.id}" data-k="${key}" data-v="${o.id}" aria-pressed="${S[key]===o.id}">${o.name}<small>${o.sub}</small></button>`).join('');
+}
+function goalChips(){const all=ALL.every(g=>S.goals.includes(g));
+ $('q-goal').innerHTML=GOALS.map(o=>`<button class="chip" id="goal-${o.id}" data-g="${o.id}" aria-pressed="${S.goals.includes(o.id)}">${o.name}<small>${o.sub}</small></button>`).join('')+`<button class="chip" id="goal-all" data-g="all" aria-pressed="${all}">Select all<small>All three goals</small></button>`}
+function drawAsk(){chips('q-role',ROLES,'role');goalChips();chips('q-effort',EFFORT,'effort');$('go').disabled=!(S.role&&S.goals.length&&S.effort)}
+function toggleGoal(v){if(v==='all'){S.goals=ALL.every(g=>S.goals.includes(g))?[]:[...ALL]}else{S.goals=S.goals.includes(v)?S.goals.filter(g=>g!==v):[...S.goals,v]}S.goals=ALL.filter(g=>S.goals.includes(g))}
+
+/* ---------- view helpers ---------- */
+function vs(v,b){const r=v/b;return `<span class="${r>=1?'up':'dn'}">${r>=1?'▲ ':'▼ '}${Math.abs(Math.round((r-1)*100))}% vs blog</span>`}
+function kpi(v,l,c,f){return `<div class="kpi${f?' focus':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`}
+function sec(title,sub,inner,id){return `<section class="sec"${id?` id="${id}"`:''}><header><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</header>${inner}</section>`}
+function bars(rows,key,me,f){const m=Math.max(...rows.map(r=>r[key]));return `<div class="bars">${rows.map(r=>`<div class="br${r.k===me?' me':''}" title="${esc(r.k)}: ${f(r[key])}"><span>${esc(r.k)}</span><span class="t"><i style="width:${(r[key]/m*100).toFixed(1)}%"></i></span><span class="x">${f(r[key])}</span></div>`).join('')}</div>`}
+function table(rows,g,pre){const sk=g.metric;const sorted=[...rows].sort((a,b)=>b[sk]-a[sk]);
+ const st=(lab,val,on)=>`<span class="st${on?' on':''}"><small>${lab}</small>${val}</span>`;
+ return `<ul class="arts">${sorted.map(r=>`<li><div class="at"><a id="${pre}-${r.u.split('/').pop()}" class="art" href="${U+r.u}" target="_blank" rel="noopener">${esc(r.t)}</a>${r.y?`<p class="why"><b>Why it's an opportunity:</b> ${esc(r.y)}</p>`:`<span class="tag">${esc(r.why)}</span>`}</div><div class="sts">${st('Views',fmt(r.v))}${st('Conv.',pct(r.c,2),sk==='c')}${st('Recirc.',pct(r.r,1),sk==='r')}</div></li>`).join('')}</ul>`}
+function insights(list){const m=i=>GS.includes(i.g);const part=list.some(i=>!m(i));const o=[...list].sort((a,b)=>m(b)-m(a));
+ return sec('Key takeaways',part?'Takeaways tied to your goals come first.':'',`<div class="sowhat">${o.map(i=>`<div class="${part&&m(i)?'match':''}">${part&&m(i)?'<em>Your goal</em>':''}<div class="num">${esc(i.n)}</div><div class="cap">${esc(i.l)}</div><b>${esc(i.b)}</b><p>${esc(i.p)}</p></div>`).join('')}</div>`)}
+function actions(list,g,eff){
+ let rows=list.filter(a=>eff.id==='full'||a.e==='Low');
+ const hit=a=>a.g.some(x=>GS.includes(x));rows.sort((a,b)=>(hit(b)-hit(a))||(a.e==='Low'?-1:1));
+ const top=rows.filter(hit), rest=rows.filter(a=>!hit(a));
+ const t=r=>`<ol class="acts">${r.map(a=>`<li><p>${esc(a.a)}</p><div class="am"><span class="pill ${a.e==='Low'?'lo':'md'}">${a.e} effort</span><span>Suggested owner: <b>${esc(a.o)}</b></span>${a.m&&a.m!=='—'?`<span>Watch: ${esc(a.m)}</span>`:''}</div></li>`).join('')}</ol>`;
+ const body=(top.length?t(top):`<p class="empty">No ${eff.id==='quick'?'quick wins':'actions'} tied to these goals yet. Try "A fuller plan" or another goal.</p>`)+(rest.length?`<h4 class="sub">Also worth doing</h4>${t(rest)}`:'');
+ return sec('Recommended next steps',(eff.id==='quick'?'Quick wins only.':'Quick wins first, then bigger changes.')+' Owners are suggestions; we\'ll confirm them together in our review.',body)}
+
+function lobKpis(r){
+ const ai=GS.includes('ai'),cv=GS.includes('convert'),en=GS.includes('engage');
+ return `<div class="kpis">
+  ${kpi(fmt(r.views),'Article views',`${fmt(r.pages)} pages tagged`)}
+  ${ai?kpi(fmt(r.ai),'Views from AI search',`${pct(r.ai/D.aiTotal*100,0)} of Connect AI views`,true):''}
+  ${ai?kpi(pct(r.aiConv,2),'AI search conversion',`Connect AI average ${pct(D.connect.aiConv,3)}`,true):''}
+  ${kpi(pct(r.conv,3),'Conversion rate',vs(r.conv,D.blog.conv),cv)}
+  ${kpi(pct(r.recirc),'Recirculation rate',vs(r.recirc,D.blog.recirc),en)}
+  ${(cv||en)&&!ai?kpi(Math.round(r.top)+'s','Avg time on page',vs(r.top,D.blog.top)):''}
+ </div>`}
+
+function view(){
+ GS=S.goals;const R=ROLES.find(r=>r.id===S.role),G=GOALS.find(g=>GS.includes(g.id)),E=EFFORT.find(e=>e.id===S.effort);
+ const gnames=GS.length===3?'All goals':GOALS.filter(g=>GS.includes(g.id)).map(g=>g.name).join(' + ');
+ $('you').innerHTML=`Your view: <b>${esc(R.name)}</b> · <b>${esc(gnames)}</b> · <b>${esc(E.name)}</b>`;
+ $('quick').innerHTML=GOALS.map(g=>`<button id="bar-goal-${g.id}" data-goal="${g.id}" aria-pressed="${GS.includes(g.id)}">${g.name}</button>`).join('')+`<button id="bar-goal-all" data-goal="all" aria-pressed="${GS.length===3}">All</button>`;
+ $('app').innerHTML=body(R,G,E,gnames);
+}
+function body(R,G,E,gnames){
+ const mkey=G.id==='convert'?'conv':G.id==='engage'?'recirc':'ai';
+ const mf=G.id==='convert'?v=>pct(v,3):G.id==='engage'?v=>pct(v):v=>fmt(v);
+ const mlabel=G.id==='convert'?'Conversion rate':G.id==='engage'?'Recirculation rate':'AI search views';
+ const ranked=[...D.lob].sort((a,b)=>b[mkey]-a[mkey]);
+ let k;
+ if(R.id==='all')k=`<div class="kpis">
+   ${kpi(fmt(D.connect.views),'Connect views',`${fmt(D.blog.views)} on blog articles`)}
+   ${kpi(pct(D.connect.conv,3),'Connect conversion rate',`Blog articles ${pct(D.blog.conv,3)}`,GS.includes('convert'))}
+   ${kpi(pct(D.blog.recirc),'Blog recirculation rate',`Membership is ${x(7.55,D.blog.recirc)} this`,GS.includes('engage'))}
+   ${kpi(fmt(D.aiTotal),'AI search views',`Converting at ${pct(D.connect.aiConv,3)}`,GS.includes('ai'))}</div>`;
+ else if(R.lobs)k=`<div class="kpis">${R.lobs.map(n=>{const r=L[n];const v=G.id==='convert'?pct(r.conv,3):G.id==='engage'?pct(r.recirc):fmt(r.ai);return kpi(v,`${n} · ${mlabel.toLowerCase()}`,`${fmt(r.views)} views`,true)}).join('')}</div>`;
+ else k=lobKpis(L[R.lob]);
+ let h=`<section class="hero"><div class="eyebrow">${esc(R.name)} · ${esc(gnames)}</div><h2 class="headline">${esc(R.head[G.id])}</h2>
+  <div class="for"><span>For <b>${esc(R.owner)}</b></span>${R.cares.map(c=>`<span class="care">${esc(c)}</span>`).join('')}</div>${k}
+  ${GS.length>1?`<p class="hn">Leading with ${esc(G.name.toLowerCase())}; charts and articles are sorted by ${esc(G.id==='ai'?'AI views':G.label)}.</p>`:''}</section>`;
+ h+=insights(R.ins);
+ if(R.id==='all'){
+  const panels=[`<div class="panel"><h4>${mlabel} by line of business</h4>${bars(ranked,mkey,'',mf)}<p class="note">Connect blog articles in each category.</p></div>`];
+  if(GS.includes('ai'))panels.push(`<div class="panel"><h4>AI search views on Connect, by month</h4><div class="spark">${D.aiMonths.map(([m,v])=>`<div><b>${fmt(v)}</b><i style="height:${(v/829*100).toFixed(0)}px"></i>${m}</div>`).join('')}</div><p class="note">Up 95% from June to November; peaked in September.</p></div>`);
+  if(GS.some(g=>g!=='ai'))panels.push(`<div class="panel"><h4>Where readers land on the main site</h4><div class="scroll"><table class="stack"><thead><tr><th>Section</th><th class="n">Conversion</th><th class="n">Exit rate</th><th class="n">Action rate</th></tr></thead><tbody>${D.sections.map(s=>`<tr><td>${s.k}</td><td class="n">${pct(s.conv,2)}</td><td class="n">${pct(s.exit,1)}</td><td class="n">${pct(s.act,2)}</td></tr>`).join('')}</tbody></table></div><p class="note">All traffic to these sections, not only visitors from Connect.</p></div>`);
+  h+=sec('How the lines of business compare','',`<div class="grid">${panels.join('')}</div>`);
+  h+=sec('Benchmarks to test against','Baselines for each line of business. Judge top-of-funnel tests on engagement, not conversion alone.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Line of business</th><th class="n">Views</th><th class="n">Scroll</th><th class="n">Time</th><th class="n${G.id==='engage'?' sorted':''}">Recirc.</th><th class="n${G.id==='convert'?' sorted':''}">Conversion</th><th class="n${G.id==='ai'?' sorted':''}">AI views</th></tr></thead><tbody>
+  ${ranked.map(r=>`<tr><td>${r.k}</td><td class="n">${fmt(r.views)}</td><td class="n">${pct(r.scroll,0)}</td><td class="n">${Math.round(r.top)}s</td><td class="n">${pct(r.recirc)}</td><td class="n">${pct(r.conv,3)}</td><td class="n">${fmt(r.ai)}</td></tr>`).join('')}
+  <tr class="avg"><td>Blog average</td><td class="n">${fmt(D.blog.views)}</td><td class="n">${pct(D.blog.scroll,0)}</td><td class="n">${Math.round(D.blog.top)}s</td><td class="n">${pct(D.blog.recirc)}</td><td class="n">${pct(D.blog.conv,3)}</td><td class="n">${fmt(D.aiTotal)}</td></tr></tbody></table></div>`);
+ } else if(!R.lobs){
+  h+=sec(`How ${esc(R.lob.toLowerCase())} compares`,`${mlabel} across Connect blog categories.`,`<div class="panel">${bars(ranked,mkey,R.lob,mf)}</div>`);
+ }
+ if(R.build)h+=sec('Articles','Sorted by '+esc(G.id==='ai'?'conversion rate':G.label)+'. Titles open the live page.',`<div class="grid two">
+   <div class="panel"><h4><i class="dot g"></i>Build on these</h4>${table(R.build,G,'build-'+R.id)}</div>
+   <div class="panel"><h4><i class="dot a"></i>Biggest opportunities</h4>${table(R.fix,G,'opp-'+R.id)}</div></div>`);
+ h+=actions(R.acts,G,E);
+ if(GS.includes('ai'))h+=`<p class="note">AI search figures cover visitors referred by AI assistants. Bases are small, so treat rates as directional.</p>`;
+ return h;
+}
+
+function full(){
+ GS=[...ALL];const G=GOALS[0],E=EFFORT[1];
+ $('you').innerHTML='<b>Full dashboard</b> · every area, every goal, all recommended steps';
+ $('quick').innerHTML=ROLES.map(r=>`<button id="jump-${r.id}" data-jump="sec-${r.id}">${esc(r.name)}</button>`).join('');
+ $('app').innerHTML=ROLES.map(r=>`<section id="sec-${r.id}" class="fullsec"><div class="greet">${esc(r.name)}</div>${body(r,G,E,'all goals')}</section>`).join('');
+}
+/* routing: on a real host each view is its own URL (?view=...), so page analytics see every view and how long it stays open */
+const HOSTED=!/claude|localhost|^$/i.test(location.hostname);
+const Q=new URLSearchParams(location.search);
+const REF=(Q.get('ref')||'').replace(/[^a-z0-9-]/gi,'').slice(0,24);
+function key(mode){if(mode!=='view')return mode;return [S.role,S.goals.join('-'),S.effort].join('.')}
+function fromKey(k){if(!k||k==='start'||k==='full')return k||null;const [r,g,e]=k.split('.');if(ROLES.some(x=>x.id===r)&&EFFORT.some(x=>x.id===e)){const gs=(g||'').split('-').filter(x=>ALL.includes(x));if(gs.length){S={role:r,goals:gs,effort:e};save();return 'view'}}return null}
+let MODE=fromKey(Q.get('view'));
+if(!MODE)MODE=location.hash==='#full'?'full':(S.role&&S.goals.length&&S.effort&&location.hash!=='#start')?'view':'start';
+function go(mode){
+ MODE=mode;
+ if(HOSTED){const p=new URLSearchParams();p.set('view',key(mode));if(REF)p.set('ref',REF);location.search='?'+p.toString();return}
+ location.hash=mode==='view'?'#view':'#'+mode;render();window.scrollTo({top:0});
+}
+function render(){
+ const isFull=MODE==='full',ready=MODE==='full'||MODE==='view';
+ $('ace').hidden=ready;$('bar').hidden=!ready;$('app').hidden=!ready;
+ $('edit').textContent=isFull?'Personalize my view':'Change my answers';
+ $('tofull').hidden=isFull;
+ if(isFull)full();else if(ready)view();else drawAsk();
+}
+
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.chip');
+ if(c&&c.dataset.g){toggleGoal(c.dataset.g);drawAsk();return}
+ if(c){S[c.dataset.k]=c.dataset.v;drawAsk();return}
+ if(e.target.closest('#go')){save();go('view');return}
+ if(e.target.closest('#edit')){go('start');return}
+ if(e.target.closest('#seefull')||e.target.closest('#tofull')){go('full');return}
+ const j=e.target.closest('[data-jump]');
+ if(j){document.getElementById(j.dataset.jump).scrollIntoView({behavior:'smooth'});return}
+ const q=e.target.closest('[data-goal]');
+ if(q){const prev=[...S.goals];toggleGoal(q.dataset.goal);if(!S.goals.length)S.goals=prev;save();go('view');return}
+});
+/* usage events go to this site's own /api/track (live deployment only) */
+const T={on:HOSTED,sid:''};
+try{T.sid=localStorage.getItem('acg-sid')||'';if(!/^[a-z0-9]{6,16}$/.test(T.sid)){T.sid=Math.random().toString(36).slice(2,12).padEnd(8,'0');localStorage.setItem('acg-sid',T.sid)}}catch(e){T.sid=Math.random().toString(36).slice(2,12).padEnd(8,'0')}
+function send(ev){if(!T.on)return;const body=JSON.stringify(Object.assign({},ev,{sid:T.sid,ref:REF}));try{if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/track',new Blob([body],{type:'application/json'}))))fetch('/api/track',{method:'POST',headers:{'content-type':'application/json'},body,keepalive:true}).catch(()=>{})}catch(e){}}
+let curV=key(MODE),since=document.visibilityState==='visible'?Date.now():0,acc={};
+function tick(){if(since){acc[curV]=(acc[curV]||0)+(Date.now()-since)/1000;since=Date.now()}}
+function flush(){tick();for(const k in acc)if(acc[k]>=1)send({t:'time',v:k,s:Math.min(3600,Math.round(acc[k]))});acc={}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();since=0}else since=Date.now()});
+addEventListener('pagehide',flush);
+setInterval(()=>{if(document.visibilityState==='visible')flush()},60000);
+document.addEventListener('click',e=>{const el=e.target.closest('button[id],a[id]');if(el)send({t:'click',id:el.id,v:curV})},true);
+function watchSections(){if(!T.on||MODE!=='full'||!('IntersectionObserver' in window))return;const seen=new Map();const io=new IntersectionObserver(es=>{for(const en of es)seen.set(en.target.id,en.intersectionRatio);let best=null,r=0;for(const [k,x] of seen)if(x>r){r=x;best=k}if(best){const nv='full:'+best.replace('sec-','');if(nv!==curV){tick();curV=nv;since=document.visibilityState==='visible'?Date.now():0}}},{threshold:[0,.25,.5,.75,1]});document.querySelectorAll('.fullsec').forEach(s=>io.observe(s))}
+if(!HOSTED)addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);if(['start','full','view'].includes(hsh)&&hsh!==MODE){MODE=hsh;render()}});
+render();
+send({t:'view',v:curV});watchSections();
+}
+</script>
+</body>
+</html>
