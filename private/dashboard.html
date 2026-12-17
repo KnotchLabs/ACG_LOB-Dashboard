@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="q"><div class="n">1 of 3</div><h2>Which area do you own?</h2><div class="chips" id="q-role"></div></div>
   <div class="q"><div class="n">2 of 3</div><h2>What do you most want to move?</h2><div class="chips" id="q-goal"></div></div>
   <div class="q"><div class="n">3 of 3</div><h2>How much can your team take on this quarter?</h2><div class="chips" id="q-effort"></div></div>
-  <div class="ctas"><button class="go" id="go" data-id="btn-show-my-view" disabled>Show my view</button><button class="ghost" id="seefull" data-id="btn-full-dashboard">See full dashboard</button></div>
+  <div class="ctas"><button class="go" id="go" data-id="btn-show-my-view" disabled>Show my view</button><button class="ghost" id="seefull" data-id="btn-full-dashboard">See full dashboard</button><button class="ghost" id="seemetrics">Metrics by line of business</button></div>
 </section>
 
 <style>
@@ -106,6 +106,10 @@ h4.sub{margin:22px 0 10px;color:var(--mute)}
 .sowhat em{position:absolute;top:12px;right:12px;font-style:normal;font-size:11px;font-weight:700;color:var(--red)}
 .sowhat>div[data-to]{cursor:pointer}.sowhat>div[data-to]:hover{border-color:var(--ink)}.sowhat>div[data-to]:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .sowhat .see{display:block;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--red)}
+.vg{color:var(--good);font-weight:700}.vw{color:var(--watch);font-weight:700}
+td.best{font-weight:700}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px;text-align:left}
+.linkbtn:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .flash{outline:3px solid var(--red);outline-offset:3px;border-radius:6px;background:color-mix(in srgb,var(--red) 9%,transparent)}
 .sowhat .num{font:700 26px/1.1 Arial,Helvetica,sans-serif}
 .sowhat .cap{font-size:12.5px;line-height:1.35;color:var(--mute);margin:4px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -159,6 +163,7 @@ th.sorted{color:var(--ink)}
   <span class="you" id="you"></span>
   <button class="edit" id="edit" data-id="btn-change-answers">Change my answers</button>
   <button class="edit" id="tofull" data-id="btn-full-dashboard-bar">See full dashboard</button>
+  <button class="edit" id="tometrics">Metrics by line of business</button>
   <span class="quick" id="quick" aria-label="Switch goal"></span>
 </div></div>
 <main class="wrap" id="app" hidden></main>
@@ -390,6 +395,7 @@ function view(){
  GS=S.goals;const R=ROLES.find(r=>r.id===S.role),G=GOALS.find(g=>GS.includes(g.id)),E=EFFORT.find(e=>e.id===S.effort);
  const gnames=GS.length===3?'All goals':GOALS.filter(g=>GS.includes(g.id)).map(g=>g.name).join(' + ');
  $('you').innerHTML=`Your view: <b>${esc(R.name)}</b> · <b>${esc(gnames)}</b> · <b>${esc(E.name)}</b>`;
+ $('quick').setAttribute('aria-label','Switch goal');
  $('quick').innerHTML=GOALS.map(g=>`<button id="bar-goal-${g.id}" data-goal="${g.id}" aria-pressed="${GS.includes(g.id)}">${g.name}</button>`).join('')+`<button id="bar-goal-all" data-goal="all" aria-pressed="${GS.length===3}">All</button>`;
  $('app').innerHTML=body(R,G,E,gnames);fixLinks();
 }
@@ -429,9 +435,59 @@ function body(R,G,E,gnames){
  return h;
 }
 
+/* ---------- metrics by line of business ---------- */
+let LOBSEL='All';
+const slug=k=>k.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const MET=[
+ {k:'views',l:'Article views',f:fmt},
+ {k:'pages',l:'Pages tagged',f:fmt},
+ {k:'convs',l:'Conversions',f:fmt},
+ {k:'conv',l:'Conversion rate',f:v=>pct(v,3),b:D.blog.conv},
+ {k:'multi',l:'Multi-touch conversion rate',f:v=>pct(v,3),b:D.blog.multi},
+ {k:'recirc',l:'Recirculation rate',f:v=>pct(v),b:D.blog.recirc},
+ {k:'scroll',l:'Scroll depth',f:v=>pct(v,0),b:D.blog.scroll},
+ {k:'top',l:'Avg time on page',f:v=>Math.round(v)+'s',b:D.blog.top},
+ {k:'ai',l:'AI search views',f:fmt},
+ {k:'aiConv',l:'AI search conversion rate',f:v=>pct(v,2),b:D.connect.aiConv,bn:'Connect AI average'}
+];
+const vsl=(v,b)=>{const q=v/b;return `<span class="${q>=1?'vg':'vw'}">${q>=1?'▲ ':'▼ '}${Math.abs(Math.round((q-1)*100))}%</span>`};
+const rankOf=(k,r)=>1+D.lob.filter(x=>x[k]>r[k]).length;
+function metrics(){
+ const sel=D.lob.find(x=>x.k===LOBSEL)||null;
+ $('you').innerHTML='<b>Metrics by line of business</b> · one tab per area, all figures for the same 90 days';
+ $('quick').setAttribute('aria-label','Switch line of business');
+ $('quick').innerHTML=['All',...D.lob.map(x=>x.k)].map(k=>`<button id="lobtab-${slug(k)}" data-lob="${esc(k)}" aria-pressed="${k===(sel?sel.k:'All')}">${k==='All'?'All lines':esc(k)}</button>`).join('');
+ let h='';
+ if(!sel){
+  const b=D.blog;
+  h+=`<section class="hero" id="t-metrics-hero" data-sec="Summary › All lines"><div class="eyebrow">Line of business metrics</div><h2 class="headline">All lines of business</h2>
+   <div class="kpis">${kpi(fmt(b.views),'Blog article views','Connect blog tag')}${kpi(pct(b.conv,3),'Conversion rate','Blog average')}${kpi(pct(b.recirc),'Recirculation rate','Blog average')}${kpi(Math.round(b.top)+'s','Avg time on page','Blog average')}${kpi(pct(b.scroll,0),'Scroll depth','Blog average')}${kpi(fmt(D.aiTotal),'AI search views',`Converting at ${pct(D.connect.aiConv,3)}`)}</div></section>`;
+  const best={};MET.forEach(m=>best[m.k]=Math.max(...D.lob.map(x=>x[m.k])));
+  const rows=[...D.lob].sort((a,b)=>b.views-a.views).map(r=>`<tr data-k="${esc(r.k)}"><td><button class="linkbtn" id="lobrow-${slug(r.k)}" data-lob="${esc(r.k)}">${esc(r.k)}</button></td>${MET.map(m=>`<td class="n${r[m.k]===best[m.k]?' best':''}">${m.f(r[m.k])}</td>`).join('')}</tr>`).join('');
+  const avg=`<tr class="avg"><td>Blog average</td>${MET.map(m=>`<td class="n">${m.k==='views'?fmt(D.blog.views):m.k==='ai'?fmt(D.aiTotal):m.b!=null?m.f(m.b):'—'}</td>`).join('')}</tr>`;
+  h+=sec('Every line of business','Sorted by article views. Bold is the highest in each column. Select a name to open its tab.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Line of business</th>${MET.map(m=>`<th class="n">${m.l}</th>`).join('')}</tr></thead><tbody>${rows}${avg}</tbody></table></div>`,'t-metrics-all');
+ } else {
+  const R=ROLES.find(x=>x.lob===sel.k||(x.lobs&&x.lobs.includes(sel.k)));
+  h+=`<section class="hero" id="t-metrics-hero" data-sec="Summary › ${esc(sel.k)}"><div class="eyebrow">Line of business metrics</div><h2 class="headline">${esc(sel.k)}</h2>
+   <div class="kpis">${kpi(fmt(sel.views),'Article views',`${fmt(sel.pages)} pages tagged`)}${kpi(fmt(sel.convs),'Conversions',`${pct(sel.conv,3)} conversion rate`)}${kpi(pct(sel.conv,3),'Conversion rate',vs(sel.conv,D.blog.conv))}${kpi(pct(sel.recirc),'Recirculation rate',vs(sel.recirc,D.blog.recirc))}${kpi(Math.round(sel.top)+'s','Avg time on page',vs(sel.top,D.blog.top))}${kpi(fmt(sel.ai),'AI search views',`${pct(sel.ai/D.aiTotal*100,0)} of Connect AI views`)}</div></section>`;
+  const rows=MET.map(m=>{const v=sel[m.k];
+   const base=m.b!=null?m.f(m.b)+(m.bn?` (${m.bn})`:''):m.k==='views'?fmt(D.blog.views)+' (blog total)':m.k==='ai'?fmt(D.aiTotal)+' (Connect total)':'—';
+   const cmp=m.b!=null?vsl(v,m.b):m.k==='views'?pct(v/D.blog.views*100,0)+' of blog views':m.k==='ai'?pct(v/D.aiTotal*100,0)+' of Connect AI views':'—';
+   const rk=['pages','convs'].includes(m.k)?'—':rankOf(m.k,sel)+' of '+D.lob.length;
+   return `<tr><td>${m.l}</td><td class="n">${m.f(v)}</td><td class="n">${base}</td><td class="n">${cmp}</td><td class="n">${rk}</td></tr>`}).join('');
+  h+=sec(`How ${esc(sel.k)} compares`,'Against the Connect blog average. Rank is out of the seven lines of business, 1 being highest.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Metric</th><th class="n">${esc(sel.k)}</th><th class="n">Benchmark</th><th class="n">vs benchmark</th><th class="n">Rank</th></tr></thead><tbody>${rows}</tbody></table></div>`,'t-metrics-detail');
+  if(R)h+=`<div class="ctas" style="margin-top:24px"><button class="ghost" id="lob-open-${R.id}" data-open-role="${R.id}">See ${esc(R.name)} articles and next steps</button></div>`;
+ }
+ $('app').innerHTML=h;
+}
+function setLob(k){
+ LOBSEL=k;tick();curV=k==='All'?'metrics':'metrics:'+slug(k);since=document.visibilityState==='visible'?Date.now():0;send({t:'view',v:curV});
+ metrics();window.scrollTo({top:0});
+}
 function full(){
  GS=[...ALL];const G=GOALS[0],E=EFFORT[1];
  $('you').innerHTML='<b>Full dashboard</b> · every area, every goal, all recommended steps';
+ $('quick').setAttribute('aria-label','Jump to an area');
  $('quick').innerHTML=ROLES.map(r=>`<button id="jump-${r.id}" data-jump="sec-${r.id}">${esc(r.name)}</button>`).join('');
  $('app').innerHTML=ROLES.map(r=>`<section id="sec-${r.id}" class="fullsec"><div class="greet">${esc(r.name)}</div>${body(r,G,E,'all goals')}</section>`).join('');fixLinks();
 }
@@ -439,25 +495,29 @@ function full(){
 const HOSTED=!/claude|localhost|^$/i.test(location.hostname);
 const Q=new URLSearchParams(location.search);
 const REF=(Q.get('ref')||'').replace(/[^a-z0-9-]/gi,'').slice(0,24);
-function key(mode){if(mode!=='view')return mode;return [S.role,S.goals.join('-'),S.effort].join('.')}
-function fromKey(k){if(!k||k==='start'||k==='full')return k||null;const [r,g,e]=k.split('.');if(ROLES.some(x=>x.id===r)&&EFFORT.some(x=>x.id===e)){const gs=(g||'').split('-').filter(x=>ALL.includes(x));if(gs.length){S={role:r,goals:gs,effort:e};save();return 'view'}}return null}
+function key(mode){if(mode==='metrics')return LOBSEL==='All'?'metrics':'metrics:'+slug(LOBSEL);if(mode!=='view')return mode;return [S.role,S.goals.join('-'),S.effort].join('.')}
+function fromKey(k){if(k&&k.startsWith('metrics')){const m=D.lob.find(x=>slug(x.k)===k.split(':')[1]);LOBSEL=m?m.k:'All';return 'metrics'}
+ if(!k||k==='start'||k==='full')return k||null;const [r,g,e]=k.split('.');if(ROLES.some(x=>x.id===r)&&EFFORT.some(x=>x.id===e)){const gs=(g||'').split('-').filter(x=>ALL.includes(x));if(gs.length){S={role:r,goals:gs,effort:e};save();return 'view'}}return null}
 let MODE=fromKey(Q.get('view'));
-if(!MODE)MODE=location.hash==='#full'?'full':(S.role&&S.goals.length&&S.effort&&location.hash!=='#start')?'view':'start';
+if(!MODE)MODE=location.hash==='#full'?'full':location.hash==='#metrics'?'metrics':(S.role&&S.goals.length&&S.effort&&location.hash!=='#start')?'view':'start';
 function go(mode){
  MODE=mode;
  if(HOSTED){const p=new URLSearchParams();p.set('view',key(mode));if(REF)p.set('ref',REF);location.search='?'+p.toString();return}
  location.hash=mode==='view'?'#view':'#'+mode;render();window.scrollTo({top:0});
 }
 function render(){
- const isFull=MODE==='full',ready=MODE==='full'||MODE==='view';
+ const isFull=MODE==='full',isM=MODE==='metrics',ready=isFull||isM||MODE==='view';
  $('ace').hidden=ready;$('bar').hidden=!ready;$('app').hidden=!ready;
- $('edit').textContent=isFull?'Personalize my view':'Change my answers';
- $('tofull').hidden=isFull;
- if(isFull)full();else if(ready)view();else drawAsk();
+ $('edit').textContent=isFull||isM?'Personalize my view':'Change my answers';
+ $('tofull').hidden=isFull;$('tometrics').hidden=isM;
+ if(isFull)full();else if(isM)metrics();else if(ready)view();else drawAsk();
 }
 
 document.addEventListener('click',e=>{
  const tk=e.target.closest('[data-to]');if(tk){jump(tk);return}
+ if(e.target.closest('#seemetrics')||e.target.closest('#tometrics')){go('metrics');return}
+ const lb=e.target.closest('[data-lob]');if(lb){setLob(lb.dataset.lob);return}
+ const op=e.target.closest('[data-open-role]');if(op){S={role:op.dataset.openRole,goals:S.goals&&S.goals.length?S.goals:[...ALL],effort:S.effort||'quick'};save();go('view');return}
  const c=e.target.closest('.chip');
  if(c&&c.dataset.g){toggleGoal(c.dataset.g);drawAsk();return}
  if(c){S[c.dataset.k]=c.dataset.v;drawAsk();return}
@@ -478,14 +538,14 @@ let curV=key(MODE),since=document.visibilityState==='visible'?Date.now():0,acc={
 function tick(){if(since){acc[curV]=(acc[curV]||0)+(Date.now()-since)/1000;since=Date.now()}}
 function flush(){tick();for(const k in acc)if(acc[k]>=1)send({t:'time',v:k,s:Math.min(3600,Math.round(acc[k]))});acc={};for(const k in sacc){const [vv,sc]=k.split('\u0001');if(sacc[k]>=1&&vv&&sc)send({t:'section',v:vv,sec:sc,s:Math.min(3600,Math.round(sacc[k]))})}sacc={}}
 /* which section sits at the middle of the screen, sampled once a second */
-function secLabel(){if(MODE!=='view'&&MODE!=='full')return '';const el=document.elementFromPoint(innerWidth/2,innerHeight/2);const s=el&&el.closest('.sec,.hero');if(!s)return '';const t=s.classList.contains('hero')?'Summary':((s.querySelector('header h3')||{}).textContent||'');const f=s.closest('.fullsec');const a=f?((f.querySelector('.greet')||{}).textContent||''):'';return ((a?a+' › ':'')+t).trim().slice(0,100)}
+function secLabel(){if(MODE!=='view'&&MODE!=='full')return '';const el=document.elementFromPoint(innerWidth/2,innerHeight/2);const s=el&&el.closest('.sec,.hero');if(!s)return '';const t=s.dataset.sec||(s.classList.contains('hero')?'Summary':((s.querySelector('header h3')||{}).textContent||''));const f=s.closest('.fullsec');const a=f?((f.querySelector('.greet')||{}).textContent||''):'';return ((a?a+' › ':'')+t).trim().slice(0,100)}
 setInterval(()=>{if(!T.on||document.visibilityState!=='visible')return;const l=secLabel();if(l){const k=curV+'\u0001'+l;sacc[k]=(sacc[k]||0)+1}},1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();since=0}else since=Date.now()});
 addEventListener('pagehide',flush);
 setInterval(()=>{if(document.visibilityState==='visible')flush()},60000);
 document.addEventListener('click',e=>{const el=e.target.closest('button[id],a[id],[data-track][id]');if(el){const n=el.childNodes[0];const l=(el.dataset.label||(n&&n.nodeType===3?n.textContent:el.textContent)||'').replace(/\s+/g,' ').trim().slice(0,80);send({t:'click',id:el.id,v:curV,l})}},true);
 function watchSections(){if(!T.on||MODE!=='full'||!('IntersectionObserver' in window))return;const seen=new Map();const io=new IntersectionObserver(es=>{for(const en of es)seen.set(en.target.id,en.intersectionRatio);let best=null,r=0;for(const [k,x] of seen)if(x>r){r=x;best=k}if(best){const nv='full:'+best.replace('sec-','');if(nv!==curV){tick();curV=nv;since=document.visibilityState==='visible'?Date.now():0}}},{threshold:[0,.25,.5,.75,1]});document.querySelectorAll('.fullsec').forEach(s=>io.observe(s))}
-if(!HOSTED)addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);if(['start','full','view'].includes(hsh)&&hsh!==MODE){MODE=hsh;render()}});
+if(!HOSTED)addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);if(['start','full','view','metrics'].includes(hsh)&&hsh!==MODE){MODE=hsh;render()}});
 render();
 send({t:'view',v:curV});watchSections();
 }

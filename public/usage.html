@@ -47,14 +47,19 @@ const sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
 const ROLE={all:'All of Connect',membership:'Membership & brand',insurance:'Insurance',travel:'Travel',automotive:'Automotive',more:'Home, money & discounts'};
 const GOAL={convert:'More conversions',engage:'Keep readers exploring',ai:'Get found in AI search'};
 const EFF={quick:'Quick wins',full:'A fuller plan'};
+const LOBN={membership:'Membership',insurance:'Insurance',travel:'Travel',automotive:'Automotive',home:'Home',money:'Money','discounts-rewards':'Discounts & Rewards'};
 const vname=v=>{
  if(v==='start')return 'Questions screen ("Let\'s tailor this review to you")';
  if(v==='full')return 'Full dashboard';
+ if(v==='metrics')return 'Metrics by line of business › All lines';
+ if(v.startsWith('metrics:'))return 'Metrics by line of business › '+(LOBN[v.slice(8)]||v.slice(8));
  if(v.startsWith('full:'))return 'Full dashboard › '+(ROLE[v.slice(5)]||v.slice(5));
  const [r,g,e]=v.split('.');const gs=(g||'').split('-').filter(Boolean);
  return `${ROLE[r]||r} · ${gs.length>=3?'All goals':gs.map(x=>GOAL[x]||x).join(' + ')} · ${EFF[e]||e}`};
 const idLabel=id=>{
  let m;
+ if(id==='seemetrics'||id==='tometrics')return 'Metrics by line of business';
+ if(id.startsWith('lobtab-')||id.startsWith('lobrow-'))return 'Metrics tab: '+(LOBN[id.replace(/^lob(tab|row)-/,'')]||id.replace(/^lob(tab|row)-/,''));
  if(id==='go')return 'Show my view';if(id==='seefull'||id==='tofull')return 'See full dashboard';
  if(id==='edit')return 'Change my answers / Personalize my view';
  if(m=/^role-(.+)$/.exec(id))return ROLE[m[1]]||id;
