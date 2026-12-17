@@ -25,7 +25,8 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .kpis div{border-top:2px solid var(--line);padding-top:6px}.kpis b{display:block;font-size:26px}
 .err{color:var(--red)}
 select{font:16px Inter,Arial,sans-serif;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
-.j{list-style:none;margin:10px 0 0;padding:0}.j li{display:grid;grid-template-columns:11em 1fr;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.j .t{color:var(--mute);font-size:13px;white-space:nowrap}.j .c b{font-weight:700}.j .k{color:var(--mute);font-size:13px}.j li.cl .c::before{content:'Clicked';color:var(--red);font-weight:700;margin-right:6px}.j li.vw .c::before{content:'Opened';color:var(--ink);font-weight:700;margin-right:6px}.j li.sc .c::before{content:'Looked at';color:#2d6b70;font-weight:700;margin-right:6px}
+#jr{max-height:420px;overflow-y:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:0 14px}#jr:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.j{list-style:none;margin:0;padding:0}.j li:last-child{border-bottom:0}.j li{display:grid;grid-template-columns:11em 1fr;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.j .t{color:var(--mute);font-size:13px;white-space:nowrap}.j .c b{font-weight:700}.j .k{color:var(--mute);font-size:13px}.j li.cl .c::before{content:'Clicked';color:var(--red);font-weight:700;margin-right:6px}.j li.vw .c::before{content:'Opened';color:var(--ink);font-weight:700;margin-right:6px}.j li.sc .c::before{content:'Looked at';color:#2d6b70;font-weight:700;margin-right:6px}
 .hint{font-size:13px}
 </style>
 </head>
@@ -91,7 +92,7 @@ function render(d){
  h+='<h2>By person</h2>'+table(['Person','Type','Ref code in link','Visits (devices)','Last seen','Time on page','Clicks','Section they spent most time on','View they spent most time in'],
   P.map(([em,p])=>{const ts=top(p.sections),tv=top(p.time);return [em,internal(em)?'Internal':em.includes('@')?'External':'Unknown',p.meta.ref||'',p.sessions,p.meta.last?when(p.meta.last):'',mins(sum(p.time)),sum(p.clicks),ts?`${ts[0]} (${mins(ts[1])})`:'',tv?vname(tv[0]):'']}).sort((a,b)=>String(b[4]).localeCompare(String(a[4]))));
  h+='<h2>One person, from the beginning</h2><p class="hint">Everything they opened, clicked and looked at, oldest first, in the dashboard\'s own wording.</p>';
- h+=`<select id="who" aria-label="Person">${P.map(([em])=>`<option>${esc(em)}</option>`).join('')}</select><div id="jr">${P.length?journey(P[0][0]):''}</div>`;
+ h+=`<select id="who" aria-label="Person">${P.map(([em])=>`<option>${esc(em)}</option>`).join('')}</select><div id="jr" tabindex="0" role="region" aria-label="Activity log">${P.length?journey(P[0][0]):''}</div>`;
  h+='<h2>Sections people spent time on</h2><p class="hint">The section sitting in the middle of the screen, counted each second the page is open and visible.</p>'+table(['Section','People','Total time','Avg per person'],d.sections.map(x=>[x.k,x.people,mins(x.seconds),mins(x.seconds/x.people)]));
  h+='<h2>Buttons and links clicked</h2>'+table(['Button or link','Clicks'],d.clicks.map(c=>[clickName(c.label,c.k),c.n]));
  const views=Object.keys({...d.views,...d.time}).map(v=>[vname(v),d.views[v]||0,d.time[v]||0]).sort((a,b)=>b[2]-a[2]);
