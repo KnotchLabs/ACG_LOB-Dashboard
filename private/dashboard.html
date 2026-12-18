@@ -549,7 +549,7 @@ function metrics(){
  } else {
   const R=ROLES.find(x=>x.lob===sel.k||(x.lobs&&x.lobs.includes(sel.k)));
   h+=`<section class="hero" id="t-metrics-hero" data-sec="Summary › ${esc(sel.k)}"><div class="eyebrow">Line of business metrics</div><h2 class="headline">${esc(sel.k)}</h2>
-   <div class="kpis">${kpi(fmt(sel.views),'Article views',`${fmt(sel.pages)} pages tagged`)}${kpi(fmt(sel.convs),'Conversions',`${pct(sel.conv,3)} conversion rate`)}${kpi(pct(sel.conv,3),'Conversion rate',vs(sel.conv,D.blog.conv))}${kpi(pct(sel.recirc),'Recirculation rate',vs(sel.recirc,D.blog.recirc))}${kpi(Math.round(sel.top)+'s','Avg time on page',vs(sel.top,D.blog.top))}${kpi(fmt(sel.ai),'AI search views',`${pct(sel.ai/D.aiTotal*100,0)} of Connect AI views`)}</div></section>`;
+   <div class="kpis">${kpi(fmt(sel.views),'Article views',`${fmt(sel.pages)} pages tagged`)}${kpi(fmt(sel.convs),'Conversions',`${pct(sel.conv,3)} conversion rate`)}${kpi(pct(sel.conv,3),'Conversion rate',vs(sel.conv,D.blog.conv))}${kpi(pct(sel.recirc),'Recirculation rate',vs(sel.recirc,D.blog.recirc))}${kpi(Math.round(sel.top)+'s','Avg time on page',vs(sel.top,D.blog.top))}${kpi(pct(sel.scroll,0),'Scroll depth',vs(sel.scroll,D.blog.scroll))}${kpi(fmt(sel.ai),'AI search views',`${pct(sel.ai/D.aiTotal*100,0)} of Connect AI views`)}</div></section>`;
   const rows=MET.map(m=>{const v=sel[m.k];
    const base=m.b!=null?m.f(m.b)+(m.bn?` (${m.bn})`:''):m.k==='views'?fmt(D.blog.views)+' (blog total)':m.k==='ai'?fmt(D.aiTotal)+' (Connect total)':'—';
    const cmp=m.b!=null?vsl(v,m.b):m.k==='views'?pct(v/D.blog.views*100,0)+' of blog views':m.k==='ai'?pct(v/D.aiTotal*100,0)+' of Connect AI views':'—';
