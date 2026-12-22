@@ -517,6 +517,17 @@ function body(R,G,E,gnames){
 
 /* ---------- metrics by line of business ---------- */
 let LOBSEL='All';
+/* pages tagged "Video" vs the Blog tag, both from one Knotch pull on Dec 22 for Sep 16 – Dec 14 */
+const VID={video:{pages:37,views:13564,visits:11443,convs:334,conv:0.242,multi:0.931,recirc:9.39,scroll:37.1,top:83.6},
+ blog:{pages:1805,views:324804,visits:257432,convs:4732,conv:0.124,multi:0.418,recirc:5.79,scroll:34.7,top:67.7}};
+function videoHtml(){
+ const v=VID.video,b=VID.blog,sh=(a,c)=>pct(a/c*100,1)+' of blog';
+ const rows=[['Pages tagged','pages',fmt],['Article views','views',fmt],['Visits','visits',fmt],['Conversions','convs',fmt],['Conversion rate','conv',x=>pct(x,3),1],['Multi-touch conversion rate','multi',x=>pct(x,3),1],['Recirculation rate','recirc',x=>pct(x),1],['Scroll depth','scroll',x=>pct(x,0),1],['Avg time on page','top',x=>Math.round(x)+'s',1]]
+  .map(([l,k,f,rate])=>`<tr><td>${l}</td><td class="n">${f(v[k])}</td><td class="n">${f(b[k])}</td><td class="n">${rate?vsl(v[k],b[k]):sh(v[k],b[k])}</td></tr>`).join('');
+ return `<section class="hero" id="t-metrics-hero" data-sec="Summary › Video"><div class="eyebrow">Content format</div><h2 class="headline">Video</h2>
+  <div class="kpis">${kpi(fmt(v.views),'Views',`${v.pages} pages tagged`)}${kpi(fmt(v.convs),'Conversions',`${pct(v.conv,3)} conversion rate`)}${kpi(pct(v.conv,3),'Conversion rate',vs(v.conv,b.conv))}${kpi(pct(v.recirc),'Recirculation rate',vs(v.recirc,b.recirc))}${kpi(Math.round(v.top)+'s','Avg time on page',vs(v.top,b.top))}${kpi(pct(v.scroll,0),'Scroll depth',vs(v.scroll,b.scroll))}</div></section>`
+  +sec('Pages with video compared with all blog articles','Pages tagged Video in Knotch.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Metric</th><th class="n">Video pages</th><th class="n">All blog articles</th><th class="n">Comparison</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">These figures show how pages with a video perform, not whether the video was played. Both columns were pulled together on Dec 22, so the blog figures here differ from those elsewhere on this page.</p>`,'t-metrics-video');
+}
 const slug=k=>k.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const MET=[
  {k:'views',l:'Article views',f:fmt},
@@ -536,9 +547,10 @@ function metrics(){
  const sel=D.lob.find(x=>x.k===LOBSEL)||null;
  $('you').innerHTML='<b>Metrics by line of business</b> · one tab per area, all figures for the same 90 days';
  $('quick').setAttribute('aria-label','Switch line of business');
- $('quick').innerHTML=['All',...D.lob.map(x=>x.k)].map(k=>`<button id="lobtab-${slug(k)}" data-lob="${esc(k)}" aria-pressed="${k===(sel?sel.k:'All')}">${k==='All'?'All lines':esc(k)}</button>`).join('');
+ $('quick').innerHTML=['All',...D.lob.map(x=>x.k),'Video'].map(k=>`<button id="lobtab-${slug(k)}" data-lob="${esc(k)}" aria-pressed="${k===LOBSEL}">${k==='All'?'All lines':esc(k)}</button>`).join('');
  let h='';
- if(!sel){
+ if(LOBSEL==='Video'){h=videoHtml()}
+ else if(!sel){
   const b=D.blog;
   h+=`<section class="hero" id="t-metrics-hero" data-sec="Summary › All lines"><div class="eyebrow">Line of business metrics</div><h2 class="headline">All lines of business</h2>
    <div class="kpis">${kpi(fmt(b.views),'Blog article views','Connect blog tag')}${kpi(pct(b.conv,3),'Conversion rate','Blog average')}${kpi(pct(b.recirc),'Recirculation rate','Blog average')}${kpi(Math.round(b.top)+'s','Avg time on page','Blog average')}${kpi(pct(b.scroll,0),'Scroll depth','Blog average')}${kpi(fmt(D.aiTotal),'AI search views',`Converting at ${pct(D.connect.aiConv,3)}`)}</div></section>`;
@@ -583,7 +595,7 @@ const HOSTED=!/claude|localhost|^$/i.test(location.hostname);
 const Q=new URLSearchParams(location.search);
 const REF=(Q.get('ref')||'').replace(/[^a-z0-9-]/gi,'').slice(0,24);
 function key(mode){if(mode==='metrics')return LOBSEL==='All'?'metrics':'metrics:'+slug(LOBSEL);if(mode!=='view')return mode;return [S.role,S.goals.join('-'),S.effort].join('.')}
-function fromKey(k){if(k&&k.startsWith('metrics')){const m=D.lob.find(x=>slug(x.k)===k.split(':')[1]);LOBSEL=m?m.k:'All';return 'metrics'}
+function fromKey(k){if(k&&k.startsWith('metrics')){const m=D.lob.find(x=>slug(x.k)===k.split(':')[1]);LOBSEL=m?m.k:k==='metrics:video'?'Video':'All';return 'metrics'}
  if(!k||k==='start'||k==='full')return k||null;const [r,g,e]=k.split('.');if(ROLES.some(x=>x.id===r)&&EFFORT.some(x=>x.id===e)){const gs=(g||'').split('-').filter(x=>ALL.includes(x));if(gs.length){S={role:r,goals:gs,effort:e};save();return 'view'}}return null}
 let MODE=fromKey(Q.get('view'));
 if(!MODE)MODE=location.hash==='#full'?'full':location.hash==='#metrics'?'metrics':(S.role&&S.goals.length&&S.effort&&location.hash!=='#start')?'view':'start';
