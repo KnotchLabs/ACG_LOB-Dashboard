@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .go{min-height:48px;padding:10px 26px;border-radius:99px;border:0;background:var(--red);color:#fff;font-weight:700;margin-top:8px}
 .go:disabled{opacity:.4;cursor:default}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}.ctas .go{margin:0}
+.ghost.vbtn,.edit.vbtn{border-color:var(--red);color:var(--red)}
 .ghost{min-height:48px;padding:10px 22px;border-radius:99px;border:1.5px solid var(--ink);background:none;font-weight:700}.ghost:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .fullsec{padding-top:18px;margin-top:34px;border-top:6px solid var(--red)}.fullsec:first-child{margin-top:0}
 .fullsec>.greet{font:700 26px Arial,Helvetica,sans-serif;margin-bottom:14px}
@@ -62,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="q"><div class="n">1 of 3</div><h2>Which area do you own?</h2><div class="chips" id="q-role"></div></div>
   <div class="q"><div class="n">2 of 3</div><h2>What do you most want to move?</h2><div class="chips" id="q-goal"></div></div>
   <div class="q"><div class="n">3 of 3</div><h2>How much can your team take on this quarter?</h2><div class="chips" id="q-effort"></div></div>
-  <div class="ctas"><button class="go" id="go" data-id="btn-show-my-view" disabled>Show my view</button><button class="ghost" id="seefull" data-id="btn-full-dashboard">See the summary</button><button class="ghost" id="seemetrics">Metrics by line of business</button></div>
+  <div class="ctas"><button class="go" id="go" data-id="btn-show-my-view" disabled>Show my view</button><button class="ghost" id="seefull" data-id="btn-full-dashboard">See the summary</button><button class="ghost" id="seemetrics">Metrics by line of business</button><button class="ghost vbtn" id="seevideo" data-video data-id="btn-video">▶ Video performance</button></div>
 </section>
 
 <style>
@@ -205,6 +206,7 @@ td small{display:block;color:var(--mute);font-size:11px}
   <button class="edit" id="edit" data-id="btn-change-answers">Change my answers</button>
   <button class="edit" id="tofull" data-id="btn-full-dashboard-bar">See the summary</button>
   <button class="edit" id="tometrics">Metrics by line of business</button>
+  <button class="edit vbtn" id="tovideo" data-video data-id="btn-video-bar">▶ Video performance</button>
   <span class="quick" id="quick" aria-label="Switch goal"></span>
 </div></div>
 <main class="wrap" id="app" hidden></main>
@@ -587,12 +589,17 @@ function setLob(k){
  LOBSEL=k;tick();curV=k==='All'?'metrics':'metrics:'+slug(k);since=document.visibilityState==='visible'?Date.now():0;send({t:'view',v:curV});
  metrics();window.scrollTo({top:0});
 }
+function videoCallout(){
+ const v=VID.video,b=VID.blog;
+ return sec(`Video pages convert at about ${Math.round(v.conv/b.conv)}× the blog rate`,`${v.pages} pages tagged Video compared with all blog articles. This shows how the pages perform, not whether anyone played the video.`,`<div class="hero"><div class="kpis">${kpi(pct(v.conv,3),'Conversion rate',`Blog ${pct(b.conv,3)}`)}${kpi(pct(v.recirc),'Recirculation rate',`Blog ${pct(b.recirc)}`)}${kpi(Math.round(v.top)+'s','Avg time on page',`Blog ${Math.round(b.top)}s`)}</div></div><div class="ctas" style="margin-top:14px"><button class="ghost vbtn" id="video-callout" data-video data-id="btn-video-callout">▶ See all video articles</button></div>`,'t-video-callout');
+}
 function full(){
  GS=[...ALL];const G=GOALS[0],E=EFFORT[1],R=ROLES[0];
  $('you').innerHTML='<b>Summary</b> · takeaways and next steps for every area';
  $('quick').setAttribute('aria-label','Jump to a section');
  $('quick').innerHTML=[['take','Takeaways'],['channels','Traffic sources'],['ai-trends','AI search'],['sum-next','Next steps'],['sum-lob','Lines of business']].map(([i,n])=>`<button id="jump-${i}" data-jump="${i}">${n}</button>`).join('');
  let h=`<section class="hero"><div class="eyebrow">All of Connect · Sep 16 – Dec 14, 2026</div><h2 class="headline">${esc(R.head.convert)}</h2>${connectKpis()}</section>`;
+ h+=videoCallout();
  h+=takeaways().replace('<section class="sec">','<section class="sec" id="take">');
  h+=bench(G);
  h+=chanTable();
@@ -625,6 +632,7 @@ function render(){
 
 document.addEventListener('click',e=>{
  const tk=e.target.closest('[data-to]');if(tk&&!e.target.closest('a')){jump(tk);return}
+ if(e.target.closest('[data-video]')){if(MODE==='metrics')setLob('Video');else{LOBSEL='Video';go('metrics')}return}
  if(e.target.closest('#seemetrics')||e.target.closest('#tometrics')){go('metrics');return}
  const lb=e.target.closest('[data-lob]');if(lb){setLob(lb.dataset.lob);return}
  const op=e.target.closest('[data-open-role]');if(op){S={role:op.dataset.openRole,goals:S.goals&&S.goals.length?S.goals:[...ALL],effort:S.effort||'quick'};save();go('view');return}
