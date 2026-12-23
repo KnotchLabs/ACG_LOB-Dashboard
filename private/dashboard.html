@@ -533,13 +533,22 @@ function videoArticles(){
  const body=VIDA.map(([t,u,l,v,c,r,s])=>`<tr><td><a id="video-${u.split('/').pop()}" href="${U+u}" target="_blank" rel="noopener">${esc(t)}</a></td><td>${esc(l||'Not tagged')}</td><td class="n">${fmt(v)}${v<100?'*':''}</td><td class="n">${pct(c,2)}</td><td class="n">${pct(r,1)}</td><td class="n">${s}s</td></tr>`).join('');
  return sec('Articles with video',`All ${VIDA.length} pages, most viewed first. Titles open the live page.`,`<div class="panel scroll"><table class="stack"><thead><tr><th>Article</th><th>Line of business</th><th class="n">Views</th><th class="n">Conversion</th><th class="n">Recirc.</th><th class="n">Time</th></tr></thead><tbody>${body}</tbody></table></div><p class="note">* Under 100 views: treat the rates as directional.</p>`,'t-metrics-videolist');
 }
+/* video pages grouped by line of business; only figures that can be added up or view-weighted from page rows */
+function videoByLob(){
+ const g={};VIDA.forEach(x=>(g[x[2]]=g[x[2]]||[]).push(x));
+ const total=VIDA.reduce((n,x)=>n+x[3],0);
+ const body=Object.entries(g).map(([k,a])=>({k,a,views:a.reduce((n,x)=>n+x[3],0)})).sort((x,y)=>(x.k?0:1)-(y.k?0:1)||y.views-x.views).map(o=>{
+  const lob=D.lob.find(x=>x.k===o.k),top=o.a.reduce((m,x)=>x[3]>m[3]?x:m),time=o.a.reduce((n,x)=>n+x[3]*x[6],0)/o.views;
+  return `<tr><td>${esc(o.k||'Not tagged')}</td><td class="n">${o.a.length}</td><td class="n">${fmt(o.views)}</td><td class="n">${pct(o.views/total*100,0)}</td><td class="n">${lob?pct(o.views/lob.views*100,1):'—'}</td><td class="n">${Math.round(time)}s</td><td><a id="videolob-${top[1].split('/').pop()}" href="${U+top[1]}" target="_blank" rel="noopener">${esc(top[0])}</a></td></tr>`}).join('');
+ return sec('Video by line of business','Where the video articles sit and how much of each line’s reading they carry.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Line of business</th><th class="n">Articles</th><th class="n">Video views</th><th class="n">Share of video views</th><th class="n">Share of the line’s views</th><th class="n">Avg time</th><th>Most-viewed video article</th></tr></thead><tbody>${body}</tbody></table></div><p class="note">Average time is weighted by each page’s views. Conversion rate isn’t shown by line because it can’t be worked out accurately from page figures.</p>`,'t-metrics-videolob');
+}
 function videoHtml(){
  const v=VID.video,b=VID.blog,sh=(a,c)=>pct(a/c*100,1)+' of blog';
  const rows=[['Pages tagged','pages',fmt],['Article views','views',fmt],['Visits','visits',fmt],['Conversions','convs',fmt],['Conversion rate','conv',x=>pct(x,3),1],['Multi-touch conversion rate','multi',x=>pct(x,3),1],['Recirculation rate','recirc',x=>pct(x),1],['Scroll depth','scroll',x=>pct(x,0),1],['Avg time on page','top',x=>Math.round(x)+'s',1]]
   .map(([l,k,f,rate])=>`<tr><td>${l}</td><td class="n">${f(v[k])}</td><td class="n">${f(b[k])}</td><td class="n">${rate?vsl(v[k],b[k]):sh(v[k],b[k])}</td></tr>`).join('');
  return `<section class="hero" id="t-metrics-hero" data-sec="Summary › Video"><div class="eyebrow">Content format</div><h2 class="headline">Video</h2>
   <div class="kpis">${kpi(fmt(v.views),'Views',`${v.pages} pages tagged`)}${kpi(fmt(v.convs),'Conversions',`${pct(v.conv,3)} conversion rate`)}${kpi(pct(v.conv,3),'Conversion rate',vs(v.conv,b.conv))}${kpi(pct(v.recirc),'Recirculation rate',vs(v.recirc,b.recirc))}${kpi(Math.round(v.top)+'s','Avg time on page',vs(v.top,b.top))}${kpi(pct(v.scroll,0),'Scroll depth',vs(v.scroll,b.scroll))}</div></section>`
-  +sec('Pages with video compared with all blog articles','Pages tagged Video in Knotch.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Metric</th><th class="n">Video pages</th><th class="n">All blog articles</th><th class="n">Comparison</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">These figures show how pages with a video perform, not whether the video was played. Figures were pulled on Dec 22.</p>`,'t-metrics-video')+videoArticles();
+  +sec('Pages with video compared with all blog articles','Pages tagged Video in Knotch.',`<div class="panel scroll"><table class="stack"><thead><tr><th>Metric</th><th class="n">Video pages</th><th class="n">All blog articles</th><th class="n">Comparison</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">These figures show how pages with a video perform, not whether the video was played. Figures were pulled on Dec 22.</p>`,'t-metrics-video')+videoByLob()+videoArticles();
 }
 const slug=k=>k.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const MET=[
