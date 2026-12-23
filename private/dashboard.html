@@ -205,7 +205,6 @@ td small{display:block;color:var(--mute);font-size:11px}
   <button class="edit" id="edit" data-id="btn-change-answers">Change my answers</button>
   <button class="edit" id="tofull" data-id="btn-full-dashboard-bar">See the summary</button>
   <button class="edit" id="tometrics">Metrics by line of business</button>
-  <button class="edit" id="tovideo" data-video data-id="btn-video-bar">Video</button>
   <span class="quick" id="quick" aria-label="Switch goal"></span>
 </div></div>
 <main class="wrap" id="app" hidden></main>
@@ -601,7 +600,7 @@ function full(){
  GS=[...ALL];const G=GOALS[0],E=EFFORT[1],R=ROLES[0];
  $('you').innerHTML='<b>Summary</b> · takeaways and next steps for every area';
  $('quick').setAttribute('aria-label','Jump to a section');
- $('quick').innerHTML=[['take','Takeaways'],['channels','Traffic sources'],['ai-trends','AI search'],['sum-next','Next steps'],['sum-lob','Lines of business']].map(([i,n])=>`<button id="jump-${i}" data-jump="${i}">${n}</button>`).join('');
+ $('quick').innerHTML=[['take','Takeaways'],['channels','Traffic sources'],['ai-trends','AI search'],['sum-next','Next steps'],['sum-lob','Lines of business']].map(([i,n])=>`<button id="jump-${i}" data-jump="${i}">${n}</button>`).join('')+'<button id="tovideo" data-video>Video</button>';
  let h=`<section class="hero"><div class="eyebrow">All of Connect · Sep 16 – Dec 14, 2026</div><h2 class="headline">${esc(R.head.convert)}</h2>${connectKpis()}</section>`;
  h+=takeaways().replace('<section class="sec">','<section class="sec" id="take">');
  h+=bench(G);
@@ -629,7 +628,7 @@ function render(){
  const isFull=MODE==='full',isM=MODE==='metrics',ready=isFull||isM||MODE==='view';
  $('ace').hidden=ready;$('bar').hidden=!ready;$('app').hidden=!ready;
  $('edit').textContent=isFull||isM?'Personalize my view':'Change my answers';
- $('tofull').hidden=isFull;$('tometrics').hidden=isM;$('tovideo').hidden=isM;
+ $('tofull').hidden=isFull;$('tometrics').hidden=isM;
  if(isFull)full();else if(isM)metrics();else if(ready)view();else drawAsk();
 }
 
